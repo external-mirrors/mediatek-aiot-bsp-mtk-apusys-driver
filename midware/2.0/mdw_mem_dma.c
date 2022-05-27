@@ -16,6 +16,10 @@
 #include "mdw_mem.h"
 #include "mdw_trace.h"
 
+#if defined(APUSYS_AIOT)
+MODULE_IMPORT_NS(DMA_BUF);
+#endif
+
 struct mdw_mem_dma_attachment {
 	struct sg_table *sgt;
 	struct device *dev;
@@ -248,7 +252,7 @@ static void mdw_dmabuf_unmap_dma(struct dma_buf_attachment *attach,
 }
 
 #if defined(APUSYS_AIOT)
-static int mdw_dmabuf_vmap(struct dma_buf *dbuf, struct dma_buf_map *map)
+static int mdw_dmabuf_vmap(struct dma_buf *dbuf, struct iosys_map  *map)
 #else
 static void *mdw_dmabuf_vmap(struct dma_buf *dbuf)
 #endif
