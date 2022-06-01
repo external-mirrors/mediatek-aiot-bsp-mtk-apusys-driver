@@ -1,25 +1,12 @@
 obj-m += apu_top.o
 
-$(info apusys/power/ src is $(src))
-$(info apusys/power/ top is $(top))
-$(info apusys/power/ MTK_PLATFORM is $(MTK_PLATFORM))
 
 # 2.0
-PDIR = $(MTK_PLATFORM)
 
-#ccflags-y += -I$(srctree)/drivers/devfreq
-#ccflags-y += -I$(srctree)/include
-#ccflags-y += -I$(srctree)/drivers/misc/mediatek/include/mt-plat/
-#ccflags-y += -I$(srctree)/drivers/misc/mediatek/include/mt-plat/$(PDIR)/include/mach/
-#ccflags-y += -I$(srctree)/drivers/misc/mediatek/pmic/include/
 EXTRA_CFLAGS += -I$(top)/debug/
 EXTRA_CFLAGS += -I$(top)/include/
 EXTRA_CFLAGS += -I$(top)/power/2.0/
 EXTRA_CFLAGS += -I$(top)/power/2.0/test/
-EXTRA_CFLAGS += -I$(top)/power/2.0/$(PDIR)
-EXTRA_CFLAGS += -I$(top)/midware/1.1/
-#EXTRA_CFLAGS += -I$(srctree)/drivers/misc/mediatek/freqhopping/
-#EXTRA_CFLAGS += -I$(srctree)/drivers/misc/mediatek/freqhopping/$(MTK_PLATFORM)/
 
 # FPGA environment
 ifeq ($(CONFIG_MTK_FPGA),y)
@@ -31,31 +18,9 @@ endif
 apu_top-objs += 2.0/apusys_power_driver.o
 apu_top-objs += 2.0/apusys_power_ctl.o
 apu_top-objs += 2.0/apusys_power_debug.o
-
-ifneq ($(PDIR),)
-ifneq ($(wildcard $(top)/power/2.0/$(PDIR)),)
-
-
-ifeq ($(CONFIG_DEVFREQ_THERMAL),y)
-apu_top-objs += 2.0/$(PDIR)/apu_power_table.o
-endif
-
-ifeq (,$(filter $(strip $(MTK_PLATFORM)), mt6885))
-apu_top-objs += 2.0/$(PDIR)/apu_power_tag.o
-endif
-
-APUPW_PLATFORM_DIR = $(PDIR)
-apu_top-objs += 2.0/$(APUPW_PLATFORM_DIR)/apu_power_regulator.o
-apu_top-objs += 2.0/$(APUPW_PLATFORM_DIR)/apu_power_clock.o
-
-else
 EXTRA_CFLAGS += -I$(top)/power/2.0/dummy/
 APUPW_PLATFORM_DIR = dummy
-endif
-else
-EXTRA_CFLAGS += -I$(top)/power/2.0/dummy/
-APUPW_PLATFORM_DIR = dummy
-endif
+
 
 apu_top-objs += 2.0/$(APUPW_PLATFORM_DIR)/hal_config_power.o
 apu_top-objs += 2.0/$(APUPW_PLATFORM_DIR)/apusys_power_cust.o
