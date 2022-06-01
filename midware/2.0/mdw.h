@@ -37,6 +37,7 @@
 
 #define MDW_ALIGN(x, align) ((x+align-1) & (~(align-1)))
 
+
 struct mdw_fpriv;
 struct mdw_device;
 struct mdw_mem;
@@ -203,7 +204,6 @@ struct mdw_device {
 	/* device support information */
 	unsigned long dev_mask[BITS_TO_LONGS(MDW_DEV_MAX)];
 	struct mdw_dinfo *dinfos[MDW_DEV_MAX];
-
 	/* memory support information */
 	unsigned long mem_mask[BITS_TO_LONGS(MDW_MEM_TYPE_MAX)];
 	struct mdw_mem minfos[MDW_MEM_TYPE_MAX];

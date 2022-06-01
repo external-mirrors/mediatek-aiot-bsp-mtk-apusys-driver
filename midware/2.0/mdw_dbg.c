@@ -52,7 +52,6 @@ static int min_dtime_get(void *data, u64 *val)
 
 DEFINE_DEBUGFS_ATTRIBUTE(fops_min_dtime, min_dtime_get, min_dtime_set, "%llu\n");
 DEFINE_DEBUGFS_ATTRIBUTE(fops_min_etime, min_etime_get, min_etime_set, "%llu\n");
-
 //----------------------------------------------
 int mdw_dbg_init(struct apusys_core_info *info)
 {

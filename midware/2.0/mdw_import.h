@@ -8,6 +8,7 @@
 
 /* import function */
 bool mdw_pwr_check(void);
+
 int mdw_rvs_set_ctx(int type, int idx, uint8_t ctx);
 int mdw_rvs_free_vlm(uint32_t ctx);
 int mdw_rvs_get_vlm(uint32_t req_size, bool force,

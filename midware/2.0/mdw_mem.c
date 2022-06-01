@@ -25,6 +25,7 @@
 	m->device_va, m->dva_size, m->align, m->flags, m->need_handle, \
 	m->priv, current->pid)
 
+
 void mdw_mem_put(struct mdw_fpriv *mpriv, struct mdw_mem *m)
 {
 	dma_buf_put(m->dbuf);
@@ -57,6 +58,26 @@ struct mdw_mem *mdw_mem_get(struct mdw_fpriv *mpriv, int handle)
 	return NULL;
 }
 
+static struct mdw_mem *mdw_mem_get_by_dbuf(struct mdw_fpriv *mpriv, struct dma_buf *dbuf)
+{
+	struct mdw_device *mdev = mpriv->mdev;
+	struct mdw_mem *m = NULL, *tmp = NULL;
+
+	mutex_lock(&mdev->m_mtx);
+	list_for_each_entry_safe(m, tmp, &mdev->m_list, d_node) {
+		if (m->dbuf == dbuf) {
+			get_dma_buf(dbuf);
+			mutex_unlock(&mdev->m_mtx);
+			return m;
+		}
+	}
+	mutex_unlock(&mdev->m_mtx);
+
+	mdw_mem_debug("dmabuf not belong to apu\n");
+
+	return NULL;
+}
+
 void mdw_mem_all_print(struct mdw_fpriv *mpriv)
 {
 	struct list_head *tmp = NULL, *list_ptr = NULL;
@@ -82,6 +103,7 @@ static void mdw_mem_release(struct mdw_mem *m, bool put_mpriv)
 	mutex_lock(&mdev->m_mtx);
 	list_del(&m->d_node);
 	mutex_unlock(&mdev->m_mtx);
+
 	if (m->belong_apu)
 		list_del(&m->u_item);
 
@@ -229,7 +251,6 @@ struct mdw_mem *mdw_mem_alloc(struct mdw_fpriv *mpriv, enum mdw_mem_type type,
 	}
 
 	mdw_mem_show(m);
-
 	goto out;
 
 delete_mem:
@@ -244,15 +265,17 @@ out:
 
 void mdw_mem_free(struct mdw_fpriv *mpriv, struct mdw_mem *m)
 {
+	uint32_t size = m->size, align = m->align;
+
 	mdw_mem_show(m);
 
 	mdw_trace_begin("%s|size(%u) align(%u)",
-		__func__, m->size, m->align);
+		__func__, size, align);
 
 	dma_buf_put(m->dbuf);
 
 	mdw_trace_end("%s|size(%u) align(%u)",
-		__func__, m->size, m->align);
+		__func__, size, align);
 }
 
 static void mdw_mem_map_release(struct kref *ref)
@@ -312,6 +335,15 @@ static int mdw_mem_map_create(struct mdw_fpriv *mpriv, struct mdw_mem *m)
 	get_dma_buf(m->dbuf);
 	if (m->map) {
 		mdw_drv_err("mem(0x%llx) already map\n", (uint64_t)m->map);
+		ret = -EINVAL;
+		goto out;
+	}
+
+	/* check size */
+	if (m->size > m->dbuf->size) {
+		mdw_drv_err("m(0x%llx/0x%llx/%d/0x%llx) size not match(%u/%u)\n",
+			(uint64_t)m->mpriv, (uint64_t)m, m->handle, (uint64_t)m->dbuf,
+			m->size, m->dbuf->size);
 		ret = -EINVAL;
 		goto out;
 	}
@@ -625,6 +657,7 @@ static int mdw_mem_ioctl_alloc(struct mdw_fpriv *mpriv,
 	}
 
 	mutex_lock(&mpriv->mtx);
+
 	m = mdw_mem_alloc(mpriv, in->alloc.type, in->alloc.size,
 		in->alloc.align, in->alloc.flags, true);
 	memset(args, 0, sizeof(*args));
@@ -663,7 +696,7 @@ static int mdw_mem_ioctl_map(struct mdw_fpriv *mpriv,
 	mutex_lock(&mpriv->mtx);
 
 	/* query mem from apu's mem list */
-	m = mdw_mem_get(mpriv, handle);
+	m = mdw_mem_get_by_dbuf(mpriv, dbuf);
 	if (!m) {
 		m = mdw_mem_create(mpriv);
 		if (!m) {
@@ -673,6 +706,7 @@ static int mdw_mem_ioctl_map(struct mdw_fpriv *mpriv,
 			m->size = size;
 			m->dbuf = dbuf;
 			m->type = MDW_MEM_TYPE_MAIN;
+			m->handle = handle;
 		}
 	} else {
 		mdw_mem_put(mpriv, m);
@@ -788,6 +822,7 @@ struct mdw_mem *mdw_mem_query_mem(uint64_t kva)
 	list_for_each_entry_safe(m, tmp, &mdw_dev->m_list, d_node) {
 		if (kva >= (uint64_t)m->vaddr &&
 			kva < (uint64_t)m->vaddr + m->size) {
+
 			mdw_mem_debug("query iova (0x%llx->0x%llx)\n",
 				kva, (uint64_t)m);
 			break;
@@ -868,18 +903,6 @@ int apusys_mem_invalidate_kva(void *kva, uint32_t size)
 	mdw_mem_debug("invalidate kva 0x%llx\n", (uint64_t)kva);
 out:
 	return ret;
-}
-
-int apusys_mem_flush(struct apusys_kmem *mem)
-{
-	mdw_mem_debug("\n");
-	return -EINVAL;
-}
-
-int apusys_mem_invalidate(struct apusys_kmem *mem)
-{
-	mdw_mem_debug("\n");
-	return -EINVAL;
 }
 
 uint64_t apusys_mem_query_kva(uint64_t iova)

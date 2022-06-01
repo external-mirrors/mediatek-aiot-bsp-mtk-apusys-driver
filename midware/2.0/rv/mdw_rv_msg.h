@@ -6,6 +6,7 @@
 #ifndef __MTK_APU_MDW_RV_MSG__
 #define __MTK_APU_MDW_RV_MSG__
 
+#include "mdw.h"
 /* mdw queue cmd type */
 enum {
 	MDW_IPI_NONE,

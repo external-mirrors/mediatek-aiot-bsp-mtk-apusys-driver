@@ -3,8 +3,6 @@
  * Copyright (c) 2021 MediaTek Inc.
  */
 
-#include <linux/uaccess.h>
-
 #include "mdw_ioctl.h"
 #include "mdw_cmn.h"
 
