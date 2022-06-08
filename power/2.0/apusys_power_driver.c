@@ -29,7 +29,6 @@
 #include "hal_config_power.h"
 #include "apu_power_api.h"
 #include "apusys_power_rule_check.h"
-#include "apusys_dbg.h"
 #include "apusys_power.h"
 #include "apu_power_table.h"
 #include "apusys_power_reg.h"
@@ -383,9 +382,6 @@ int apu_device_power_suspend(enum DVFS_USER user, int is_suspend)
 
 	if (ret) {
 		hal_config_power(PWR_CMD_DUMP_FAIL_STATE, VPU0, NULL);
-#if !defined(APUSYS_POWER_BRINGUP) && !defined(RV_COMP)
-		apusys_reg_dump();
-#endif
 		apu_aee_warn("APUPWR_OFF_FAIL", "user:%d, is_suspend:%d\n",
 							user, is_suspend);
 		return -ENODEV;
@@ -493,9 +489,6 @@ int apu_device_power_on(enum DVFS_USER user)
 
 	if (ret) {
 		hal_config_power(PWR_CMD_DUMP_FAIL_STATE, VPU0, NULL);
-#if !defined(APUSYS_POWER_BRINGUP) && !defined(RV_COMP)
-		apusys_reg_dump();
-#endif
 		apu_aee_warn("APUPWR_ON_FAIL", "user:%d\n", user);
 		return -ENODEV;
 	}

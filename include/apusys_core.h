@@ -37,14 +37,9 @@ int debug_init(struct apusys_core_info *info);
 void debug_exit(void);
 #endif
 
-#ifndef RV_COMP
-int sample_init(struct apusys_core_info *info);
-void sample_exit(void);
-#else
 int apumem_init(struct apusys_core_info *info);
 void apumem_exit(void);
 
-#endif /* RV_COMP */
 int mnoc_init(struct apusys_core_info *info);
 void mnoc_exit(void);
 

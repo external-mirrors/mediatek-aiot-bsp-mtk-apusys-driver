@@ -35,15 +35,10 @@ struct apusys_core_func core_pipe[] = {
 	{1, apu_power_drv_init, apu_power_drv_exit},
 	{1, apusys_devapc_init, apusys_devapc_exit},
 	{1, reviser_init, reviser_exit},
-#ifdef RV_COMP
 	{1, apumem_init, apumem_exit},
-#endif
 	{1, mnoc_init, mnoc_exit},
 	{1, mdw_init, mdw_exit},
 	//{1, mvpu_debugfs_init, mvpu_debugfs_exit},
-#ifndef RV_COMP
-	{1, sample_init, sample_exit},
-#endif
 	{1, edma_init, edma_exit},
 #if IS_ENABLED(CONFIG_MTK_APUSYS_MDLA_SUPPORT)
 	{1, mdla_init, mdla_exit},

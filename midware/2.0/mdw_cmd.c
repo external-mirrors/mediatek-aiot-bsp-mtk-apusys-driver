@@ -36,7 +36,7 @@ static void mdw_cmd_put_cmdbufs(struct mdw_fpriv *mpriv, struct mdw_cmd *c)
 
 	/* flush cmdbufs and execinfos */
 	if (mdw_mem_invalidate(mpriv, c->cmdbufs))
-		mdw_drv_warn("s(0x%llx) c(0x%llx) invalidate cmdbufs(%u) fail\n",
+		mdw_drv_warn("s(0x%llx)c(0x%llx) invalidate cmdbufs(%u) fail\n",
 			(uint64_t)mpriv, c->kid, c->cmdbufs->size);
 
 	for (i = 0; i < c->num_subcmds; i++) {
@@ -91,8 +91,8 @@ static int mdw_cmd_get_cmdbufs(struct mdw_fpriv *mpriv, struct mdw_cmd *c)
 	c->cmdbufs = mdw_mem_pool_alloc(&mpriv->cmd_buf_pool, c->size_cmdbufs,
 		MDW_DEFAULT_ALIGN);
 	if (!c->cmdbufs) {
-		mdw_drv_err("cmd(0x%llx/0x%llx) alloc buffer for duplicate fail\n",
-			(uint64_t)mpriv, c->kid);
+		mdw_drv_err("s(0x%llx)c(0x%llx) alloc buffer for duplicate fail\n",
+		(uint64_t) mpriv, c->kid);
 		ret = -ENOMEM;
 		goto out;
 	}
@@ -392,7 +392,7 @@ static int mdw_cmd_sanity_check(struct mdw_cmd *c)
 	if (c->priority >= MDW_PRIORITY_MAX ||
 		c->num_subcmds > MDW_SUBCMD_MAX) {
 		mdw_drv_err("s(0x%llx)cmd invalid(0x%llx/0x%llx)(%u/%u)\n",
-			(uint64_t) c->mpriv, c->uid, c->kid,
+			(uint64_t)c->mpriv, c->uid, c->kid,
 			c->priority, c->num_subcmds);
 		return -EINVAL;
 	}
@@ -400,7 +400,7 @@ static int mdw_cmd_sanity_check(struct mdw_cmd *c)
 	if (c->exec_infos->size != sizeof(struct mdw_cmd_exec_info) +
 		c->num_subcmds * sizeof(struct mdw_subcmd_exec_info)) {
 		mdw_drv_err("s(0x%llx)cmd invalid(0x%llx/0x%llx) einfo(%u/%lu)\n",
-			(uint64_t) c->mpriv, c->uid, c->kid,
+			(uint64_t)c->mpriv, c->uid, c->kid,
 			c->exec_infos->size,
 			sizeof(struct mdw_cmd_exec_info) +
 			c->num_subcmds * sizeof(struct mdw_subcmd_exec_info));
@@ -476,7 +476,7 @@ static int mdw_cmd_run(struct mdw_fpriv *mpriv, struct mdw_cmd *c)
 		dma_fence_set_error(&c->fence->base_fence, ret);
 	} else {
 		mdw_flw_debug("s(0x%llx) cmd(0x%llx) run\n",
-			(uint64_t) c->mpriv, c->kid);
+			(uint64_t)c->mpriv, c->kid);
 	}
 
 	mutex_unlock(&c->mtx);
@@ -542,7 +542,7 @@ static int mdw_cmd_complete(struct mdw_cmd *c, int ret)
 	c->end_ts = sched_clock();
 	c->einfos->c.total_us = (c->end_ts - c->start_ts) / 1000;
 	mdw_flw_debug("s(0x%llx) c(0x%llx/0x%llx/0x%llx) ret(%d) sc_rets(0x%llx) complete, pid(%d/%d)(%d)\n",
-		(uint64_t) c->mpriv, c->uid, c->kid, c->rvid,
+		(uint64_t)c->mpriv, c->uid, c->kid, c->rvid,
 		ret, c->einfos->c.sc_rets,
 		c->pid, c->tgid, current->pid);
 
@@ -585,7 +585,7 @@ static void mdw_cmd_trigger_func(struct work_struct *wk)
 	}
 
 	mdw_flw_debug("s(0x%llx) c(0x%llx) wait fence done, start run\n",
-		(uint64_t) c->mpriv, c->kid);
+		(uint64_t)c->mpriv, c->kid);
 	mdw_cmd_run(c->mpriv, c);
 }
 
@@ -747,11 +747,11 @@ static int mdw_cmd_ioctl_run(struct mdw_fpriv *mpriv, union mdw_cmd_args *args)
 
 	/* check wait fence from other module */
 	mdw_flw_debug("s(0x%llx)c(0x%llx) wait fence(%d)\n",
-		(uint64_t) c->mpriv, c->kid, wait_fd);
+			(uint64_t)c->mpriv, c->kid, wait_fd);
 	c->wait_fence = sync_file_get_fence(wait_fd);
 	if (!c->wait_fence) {
 		mdw_flw_debug("s(0x%llx)c(0x%llx) no wait fence, trigger directly\n",
-			(uint64_t) c->mpriv, c->kid);
+			(uint64_t)c->mpriv, c->kid);
 		ret = mdw_cmd_run(mpriv, c);
 	} else {
 		/* wait fence from wq */

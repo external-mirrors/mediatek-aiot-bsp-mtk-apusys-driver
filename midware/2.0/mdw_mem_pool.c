@@ -6,7 +6,6 @@
 #include <linux/genalloc.h>
 #include <linux/log2.h>
 #include <linux/kernel.h>
-#include <linux/dma-buf.h>
 #include <uapi/linux/dma-buf.h>
 #include "mdw.h"
 #include "mdw_cmn.h"
@@ -91,13 +90,15 @@ out:
 /* removes a memory chunk from pool, and free it */
 static void mdw_mem_pool_chunk_del(struct mdw_mem *m)
 {
-	mdw_trace_begin("%s|size(%u)", __func__, m->size);
+	uint32_t size = m->size;
+
+	mdw_trace_begin("%s|size(%u)", __func__, size);
 	list_del(&m->p_chunk);
 	mdw_mem_debug("free chunk: pool: 0x%llx, mem: 0x%llx",
 		(uint64_t)m->pool, (uint64_t)m);
 	mdw_mem_unmap(m->mpriv, m);
 	mdw_mem_free(m->mpriv, m);
-	mdw_trace_end("%s|size(%u)", __func__, m->size);
+	mdw_trace_end("%s|size(%u)", __func__, size);
 }
 
 /* create memory pool */
@@ -265,7 +266,7 @@ struct mdw_mem *mdw_mem_pool_alloc(struct mdw_mem_pool *pool, uint32_t size,
 	/* alloc mem */
 	mutex_lock(&pool->m_mtx);
 retry:
-	m->vaddr = gen_pool_dma_alloc(pool->gp, size, &dma);
+	m->vaddr = gen_pool_dma_alloc_align(pool->gp, size, &dma, align);
 	if (m->vaddr) {
 		list_add_tail(&m->d_node, &pool->m_list);
 		kref_get(&pool->m_ref);
@@ -317,6 +318,7 @@ out:
 void mdw_mem_pool_free(struct mdw_mem *m)
 {
 	struct mdw_mem_pool *pool;
+	uint32_t size = 0, align = 0;
 
 	if (!m)
 		return;
@@ -326,8 +328,11 @@ void mdw_mem_pool_free(struct mdw_mem *m)
 	if (!pool || !pool->gp)
 		return;
 
+	size = m->size;
+	align = m->align;
+
 	mdw_trace_begin("%s|size(%u) align(%u)",
-		__func__, m->size, m->align);
+		__func__, size, align);
 
 	mdw_mem_debug("pool: 0x%llx, mem: 0x%llx, size: %d, kva: 0x%llx, iova: 0x%llx",
 		(uint64_t)pool, (uint64_t)m, m->size,
@@ -343,7 +348,7 @@ void mdw_mem_pool_free(struct mdw_mem *m)
 	m->release(m);
 
 	mdw_trace_end("%s|size(%u) align(%u)",
-		__func__, m->size, m->align);
+		__func__, size, align);
 }
 
 /* flush a memory, do nothing, if it's non-cacheable */

@@ -13,7 +13,7 @@
 #include "mdw_rv_events.h"
 #include "mdw_mem_rsc.h"
 
-#define MDW_CMD_IPI_TIMEOUT (200*1000) //ms
+#define MDW_CMD_IPI_TIMEOUT (10*1000) //ms
 
 static inline void mdw_rv_dev_trace(struct mdw_rv_cmd *rc, bool done)
 {
@@ -293,7 +293,6 @@ int mdw_rv_dev_set_param(struct mdw_rv_dev *mrdev, enum mdw_info_type type, uint
 		ret = -EINVAL;
 		goto out;
 	}
-
 	msg.id = MDW_IPI_PARAM;
 	msg.p.type = type;
 	msg.p.dir = MDW_INFO_SET;

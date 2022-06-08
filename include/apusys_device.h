@@ -74,39 +74,6 @@ struct apusys_power_hnd {
 	uint32_t timeout;
 };
 
-
-#ifndef RV_COMP
-/* apusys kernel memory */
-struct apusys_kmem {
-	unsigned long long uva; /**< user space virtual address (for debug) */
-	unsigned long long kva; /**< mapped kernel space virtual address */
-	unsigned int iova; /**< mapped kernel space virtual address */
-	unsigned int size; /**< mapped kernel space virtual address */
-	unsigned int iova_size; /**< iova size get from shared fd */
-	unsigned int align; /**< memory alignment */
-	unsigned int cache; /**< non-cached(0), cached(1) */
-
-	int mem_type;
-	/**< memory types:
-	 *  APUSYS_MEM_DRAM_ION, APUSYS_MEM_DRAM_DMA, APUSYS_MEM_VLM
-	 */
-
-	int fd; /**< file descriptor shared from ION or DMA buffer */
-	int property;
-	/**< source of the memory:
-	 *  APUSYS_MEM_PROP_ALLOC, APUSYS_MEM_PROP_IMPORT
-	 */
-
-	unsigned long long khandle; /**< [ION] kernel handle imported from fd */
-	int uidr;
-
-	struct dma_buf *d; /**< [AOSP] DMA buffer */
-	struct dma_buf_attachment *attach;
-	/**< [AOSP] DMA buffer attachment used to get scatter list table */
-	struct sg_table *sgt; /**< [AOSP] scatter list table used to map iova */
-};
-#endif
-
 struct apusys_mdla_data {
 	uint64_t pmu_kva;
 	uint64_t cmd_entry;
@@ -260,17 +227,10 @@ int apusys_mem_invalidate_kva(void *kva, uint32_t size);
 int apusys_mem_flush(struct apusys_kmem *mem);
 int apusys_mem_invalidate(struct apusys_kmem *mem);
 
-#ifdef RV_COMP
 int apusys_mem_get_by_iova(void *session, uint64_t iova);
 void *apusys_mem_query_kva_by_sess(void *session, uint64_t iova);
 
 uint64_t apusys_mem_query_kva(uint64_t iova);
 uint64_t apusys_mem_query_iova(uint64_t kva);
-#else
-uint64_t apusys_mem_query_kva(uint32_t iova);
-uint32_t apusys_mem_query_iova(uint64_t kva);
-
-extern struct device *mdw_device;
-#endif
 
 #endif

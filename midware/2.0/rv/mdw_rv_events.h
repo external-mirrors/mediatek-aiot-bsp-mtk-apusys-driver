@@ -13,7 +13,7 @@
 	"%s,pid=%d,tgid=%d,uid=0x%llx,kid=0x%llx,rvid=0x%llx,"\
 	"num_subcmds=%u,num_cmdbufs=%u,"\
 	"priority=%u,softlimit=%u,pwr_dtime=%u,"\
-	"sc_rets=0x%x"\
+	"sc_rets=0x%llx"\
 
 TRACE_EVENT(mdw_rv_cmd,
 	TP_PROTO(bool done,

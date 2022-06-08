@@ -1211,7 +1211,7 @@ static int mt8188_apu_top_on(struct device *dev)
 		add_timer(&apu_thermal_timer);
 	}
 #endif
-	LOG_DBG("%s -\n", __func__);
+	pr_info("%s -\n", __func__);
 	return 0;
 }
 
@@ -1234,6 +1234,7 @@ static int mt8188_apu_top_off(struct device *dev)
 #else
 	mt8188_pwr_flow_remote_sync(1); /* tell remote side I am ready to off */
 #endif
+
 	/* blocking until sleep success or timeout */
 	ret = readl_relaxed_poll_timeout_atomic(
 			(apupw.regs[apu_rpc] + APU_RPC_INTF_PWR_RDY),
@@ -1251,7 +1252,7 @@ static int mt8188_apu_top_off(struct device *dev)
 	plt_pwr_res_ctl(0);
 #endif
 	apu_vote_vcore_dvfsrc(0);
-	LOG_DBG("%s -\n", __func__);
+	pr_info("%s -\n", __func__);
 	return 0;
 }
 
@@ -1401,7 +1402,6 @@ static int mt8188_apu_top_pb(struct platform_device *pdev)
 #endif
 	init_plat_pwr_res(pdev);
 
-#if APU_POWER_INIT
 	/* enable vsram buck */
 	if (vsram_reg_id) {
 		ret = regulator_enable(vsram_reg_id);
@@ -1438,6 +1438,7 @@ static int mt8188_apu_top_pb(struct platform_device *pdev)
 				regulator_is_enabled(vapu_reg_id));
 	}
 
+#if APU_POWER_INIT
 	ENABLE_CLK(clk_top_dsp_sel);
 	ENABLE_CLK(clk_top_dsp1_sel);
 	ENABLE_CLK(clk_top_dsp2_sel);
@@ -1459,6 +1460,8 @@ static int mt8188_apu_top_pb(struct platform_device *pdev)
 	DISABLE_CLK(clk_top_dsp2_sel);
 	DISABLE_CLK(clk_top_dsp1_sel);
 	DISABLE_CLK(clk_top_dsp_sel);
+#endif /* !APU_POWER_BRING_UP */
+#endif /* APU_POWER_INIT */
 
 	/* set vapu to default voltage */
 	if (vapu_reg_id)
@@ -1480,8 +1483,6 @@ static int mt8188_apu_top_pb(struct platform_device *pdev)
 			return ret;
 		udelay(10);
 	}
-#endif /* !APU_POWER_BRING_UP */
-#endif /* APU_POWER_INIT */
 
 	mt8188_init_remote_data_sync(apupw.regs[apu_md32_mbox]);
 	init_plat_chip_data(pdev);

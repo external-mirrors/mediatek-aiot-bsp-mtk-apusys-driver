@@ -9,9 +9,6 @@
 #include "mdw_trace.h"
 #include "reviser_export.h"
 #include "reviser_mem_def.h"
-#ifndef RV_COMP
-#include "mnoc_api.h"
-#endif
 #include "apusys_power.h"
 
 bool mdw_pwr_check(void)
@@ -139,20 +136,11 @@ int mdw_rvs_mem_unmap(uint64_t session, uint32_t sid)
 int mdw_qos_cmd_start(uint64_t cmd_id, uint64_t sc_id,
 		int type, int core, uint32_t boost)
 {
-#ifndef RV_COMP
-	return apu_cmd_qos_start(cmd_id, sc_id, type, core, boost);
-#else
 	return 0;
-	//return apu_cmd_qos_start(cmd_id, sc_id, type, core);
-#endif
 }
 
 int mdw_qos_cmd_end(uint64_t cmd_id, uint64_t sc_id,
 		int type, int core)
 {
-#ifndef RV_COMP
-	return apu_cmd_qos_end(cmd_id, sc_id, type, core);
-#else
 	return 0;
-#endif
 }

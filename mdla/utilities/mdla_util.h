@@ -10,11 +10,6 @@
 
 #include <common/mdla_device.h>
 
-#ifdef RV_COMP
-#define apu_device_power_suspend(user, suspend) 0
-#define apusys_boost_value_to_opp(user, boost_value) 0
-#define trace_async_tag(...)
-#endif
 
 /* MDLA command priority level */
 enum MDLA_PRIORITY {

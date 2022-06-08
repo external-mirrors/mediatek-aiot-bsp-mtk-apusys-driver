@@ -269,14 +269,6 @@ static int mdla_probe(struct platform_device *pdev)
 	if (mdla_pwr_apusys_disabled())
 		return -1;
 
-#ifndef RV_COMP
-	if (mdw_device == NULL) {
-		dev_info(&pdev->dev, "[%s] apusys_init = 0\n", __func__);
-		return -EPROBE_DEFER;
-	}
-	dev_info(&pdev->dev, "[%s] apusys_init okay\n", __func__);
-#endif
-
 	/* Initialize platform to allocate mdla devices first. */
 	ret = mdla_util_plat_init(pdev);
 

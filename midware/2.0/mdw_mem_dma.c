@@ -9,7 +9,6 @@
 #include <linux/slab.h>
 #include <linux/of_device.h>
 #include <linux/highmem.h>
-#include <linux/scatterlist.h>
 
 #include "mdw_mem_rsc.h"
 #include "mdw_cmn.h"
@@ -101,6 +100,7 @@ static int mdw_mem_dma_allocate_sgt(const char *buf,
 		return -ENOMEM;
 	}
 
+
 	p = buf - offset_in_page(buf);
 	mdw_mem_debug("start p: 0x%llx buf: 0x%llx\n",
 			(uint64_t) p, (uint64_t) buf);
@@ -175,6 +175,7 @@ static int mdw_dmabuf_attach(struct dma_buf *dbuf,
 	a->mapped = false;
 	a->uncached = mdbuf->uncached;
 	attach->priv = a;
+
 
 	mutex_lock(&mdbuf->mtx);
 	list_add(&a->node, &mdbuf->attachments);
@@ -260,7 +261,6 @@ static void *mdw_dmabuf_vmap(struct dma_buf *dbuf)
 	struct mdw_mem_dma *mdbuf = dbuf->priv;
 
 	mdw_mem_debug("dmabuf vmap: 0x%llx\n", (uint64_t) mdbuf->vaddr);
-
 	return mdbuf->vaddr;
 }
 
@@ -282,7 +282,6 @@ static int mdw_dmabuf_invalidate(struct dma_buf *dbuf,
 	}
 
 	mdw_mem_dma_show(mdbuf);
-
 	return 0;
 }
 
@@ -304,6 +303,7 @@ static int mdw_dmabuf_flush(struct dma_buf *dbuf,
 	}
 
 	mdw_mem_dma_show(mdbuf);
+
 	return 0;
 }
 
