@@ -59,6 +59,7 @@ static void for_each_apu_tracepoint(
 	void (*fct)(struct tracepoint *tp, void *priv),
 	void *priv, struct module *mod)
 {
+#if IS_ENABLED(CONFIG_TRACEPOINTS)
 	tracepoint_ptr_t *iter, *begin, *end;
 
 	if (IS_ERR_OR_NULL(mod) || !fct)
@@ -69,6 +70,7 @@ static void for_each_apu_tracepoint(
 
 	for (iter = begin; iter < end; iter++)
 		fct(tracepoint_ptr_deref(iter), priv);
+#endif
 }
 #endif
 

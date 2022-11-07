@@ -10,7 +10,7 @@
 #include <linux/arm-smccc.h>
 #include <linux/soc/mediatek/mtk_sip_svc.h>
 
-#define APUSYS_SECURE 0	//ERIC_DEBUG
+#define APUSYS_SECURE 1
 #define BOUNDARY_ALL_NO_CHANGE (0xFFFFFFFF)
 #define BOUNDARY_BIT_MASK (0x0F)
 

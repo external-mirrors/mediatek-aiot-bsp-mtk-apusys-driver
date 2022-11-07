@@ -769,142 +769,6 @@ void *read_img(struct vpu_device *vpu_device)
 	return info;
 }
 
-#if 0
-int mt_load_vpu(void)
-{
-	int i, ret = 0, num;
-	int *overlap = NULL;
-	u32 *pIramNum;
-	u32 mblock, head_dst, iram_off = 0, offset = 0, pre_dst = 0;
-	u32 extra_size = 0, mblock_size = 0, aligned_size = 0;
-	u32 alg_offset = 0;
-	struct img_info *img = NULL;
-	struct img_header *head = NULL;
-	struct install_params params;
-	struct prop_params prop;
-
-	if (!(img = read_img())) {
-		ret = -EINVAL;
-		goto exit;
-	}
-
-	overlap = calloc((img->pre_cnt + 1), sizeof(int));
-	extra_size = img->total_extra_sz;
-
-	LOG_INF("extra_size: 0x%x\n", extra_size);
-
-	mblock_size = (DSP_BOOT_SZ + IRAM_SEG_SZ) * img->dsp_num +
-		img->total_alg_sz + img->hdr_size + extra_size + SPARE_SZ;
-
-	aligned_size = ALIGN_MASK(mblock_size, ALIGN_64K);
-
-	if (IS_ALIGNED(aligned_size, ALIGN_2M))
-		aligned_size += ALIGN_64K;
-
-	mblock = (u32)mblock_reserve_ext(&g_boot_arg->mblock_info,
-		 (u64)aligned_size, ADDR_ALIGN, ADDR_MAX, 0, "vpu_binary");
-
-	if (!mblock || !overlap) {
-		LOG_CRI("vpu memory allocation failed.\n");
-		ret = -ENOMEM;
-		goto exit;
-	}
-
-	memset((void *)(mblock), 0, mblock_size);
-
-	alg_offset = img->dsp_num * DSP_BOOT_SZ;
-	iram_off = alg_offset + img->total_alg_sz;
-	offset = mblock_size - img->hdr_size - extra_size;
-	head_dst = mblock + offset;
-	pre_dst = ALIGN_MASK(mblock + mblock_size, ALIGN_64K) - extra_size;
-
-	LOG_INF("lk ver: %x\n", VERSION);
-	LOG_INF("mblk:[0x%x:0x%x] | head:0x%x | alg: 0x%x | pre: 0x%x\n",
-		mblock, mblock_size, head_dst, mblock + alg_offset,
-		pre_dst);
-
-	pIramNum  = (u32 *)(mblock + iram_off);
-	*pIramNum = 0;
-	pIramNum  = (u32 *)(mblock + iram_off + IRAM_SEG_SZ);
-	*pIramNum = 0;
-	pIramNum  = (u32 *)(mblock + iram_off + (IRAM_SEG_SZ << 1));
-	*pIramNum = 0;
-
-	num = img->total_num;
-
-	memset(&params, 0, sizeof(struct install_params));
-	memset(&prop, 0, sizeof(struct prop_params));
-	overlap[0] = 1;
-	params.mblock = mblock;
-	params.iram_off = iram_off;
-	params.pre_dst = pre_dst;
-	params.alg_dst = mblock + alg_offset;
-	params.overlap = overlap;
-
-	memset(&prop, 0, sizeof(struct prop_params));
-
-	prop.dsp_num = img->dsp_num;
-	prop.iram_off = iram_off;
-	prop.alg_offset = alg_offset;
-	prop.total_alg_sz = img->total_alg_sz;
-	prop.mblock = mblock;
-	prop.aligned_size = aligned_size;
-	prop.head_offset = offset;
-	prop.preload_offset = pre_dst - mblock;
-
-	if ((ret = set_property(&prop)) < 0)
-		goto exit;
-
-	for (i = 0 ; i < num ; i++) {
-		params.img_max = img[i].img_max;
-		params.name = img[i].name;
-		head = params.part_hdr = img[i].head;
-
-		LOG_INF("%s| v:%x str:%s sz:0x%x/0x%x s:%d a:%d v:%d\n",
-			params.name, head->version, (char *)head->hdr_str,
-			head->hdr_size, head->mem_size, head->segment_num,
-			head->alg_num, head->pre_num);
-
-		if ((ret = install_main(&params)))
-			goto exit;
-
-		if ((ret = install_preload(&params)))
-			goto exit;
-
-		if ((ret = install_algo(&params)))
-			goto exit;
-
-		LOG_INF("copy %s header(0x%X) to 0x%x\n",
-			params.name, head->hdr_size, head_dst);
-		memcpy((void *)head_dst, head, head->hdr_size);
-		head_dst += head->hdr_size;
-	}
-
-	if (overlap[0] - 1) {
-		if (check_overlap(&overlap[1], overlap[0] - 1))
-			LOG_CRI("preload overlap\n");
-	}
-
-#if ENABLE_VPU_EMI_PROTECTION
-	/*clean dcache & icache before set up EMI MPU*/
-	arch_sync_cache_range((addr_t)mblock, aligned_size);
-
-	return mt_secure_call_all(MTK_SIP_BL_APUSYS_CONTROL_AARCH32,
-				  MTK_APUSYS_SMC_OP_APUSYS_SET_VPU_MEM_PROTECT,
-				  (unsigned long long)mblock, aligned_size,
-				  0, 0, 0, 0);
-#endif
-
-exit:
-	if (img)
-		free(img);
-	if (overlap)
-		free(overlap);
-
-	return ret;
-}
-#endif
-
 int vpu_loadimage(struct platform_device *pdev, struct vpu_device *vpu_device)
 {
 	int i, ret = 0, num;
@@ -1077,6 +941,9 @@ int vpu_loadimage(struct platform_device *pdev, struct vpu_device *vpu_device)
 exit:
 	kfree(img);
 	kfree(overlap);
+	for (i = 0 ; i < num ; i++)
+		if (vpu_drv->fw[i])
+			release_firmware(vpu_drv->fw[i]);
 
 	return ret;
 }

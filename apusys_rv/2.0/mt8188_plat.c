@@ -33,7 +33,6 @@ static struct cpumask perf_cpus, normal_cpus;
 static uint32_t apusys_rv_smc_call(struct device *dev, uint32_t smc_id,
 	uint32_t a2)
 {
-#if 0 //ERIC_DEBUG
 	struct arm_smccc_res res;
 
 	dev_info(dev, "%s: smc call %d\n",
@@ -47,8 +46,6 @@ static uint32_t apusys_rv_smc_call(struct device *dev, uint32_t smc_id,
 			smc_id, res.a0);
 
 	return res.a0;
-#endif
-	return 0;
 }
 
 static int mt8188_rproc_init(struct mtk_apu *apu)
@@ -59,19 +56,6 @@ static int mt8188_rproc_init(struct mtk_apu *apu)
 static int mt8188_rproc_exit(struct mtk_apu *apu)
 {
 	return 0;
-}
-
-static void apu_setup_sec_mem(struct mtk_apu *apu)
-{
-	int32_t ret;
-	struct device *dev = apu->dev;
-
-	if (!(apu->platdata->flags & F_SECURE_BOOT))
-		return;
-
-	ret = apusys_rv_smc_call(dev,
-		MTK_APUSYS_KERNEL_OP_APUSYS_SETUP_SECURE_MEM, 0);
-	dev_info(dev, "%s: %d\n", __func__, ret);
 }
 
 static void apu_setup_reviser(struct mtk_apu *apu, int boundary, int ns, int domain)
@@ -270,8 +254,6 @@ static int mt8188_rproc_start(struct mtk_apu *apu)
 	int ns = 1; /* Non Secure */
 	int domain = 0;
 	int boundary = (u32) upper_32_bits(apu->code_da);
-
-	apu_setup_sec_mem(apu);
 
 	apu_setup_devapc(apu);
 
@@ -765,7 +747,8 @@ static void mt8188_rv_cachedump(struct mtk_apu *apu)
 
 const struct mtk_apu_platdata mt8188_platdata = {
 	.flags		= F_PRELOAD_FIRMWARE | F_AUTO_BOOT
-				| F_KERNALLOAD_IMAGE | F_MAP_IOVA, //| F_SECURE_BOOT | F_SECURE_COREDUMP,
+				| F_SECURE_BOOT | F_SECURE_COREDUMP
+				| F_KERNALLOAD_IMAGE,
 	.ops		= {
 		.init	= mt8188_rproc_init,
 		.exit	= mt8188_rproc_exit,

@@ -19,6 +19,18 @@ top := $(src)
 export top
 export MTK_PLATFORM
 
+# config
+CONFIG_MTK_APUSYS_VPU = y
+CONFIG_MTK_APUSYS_DEBUG = y
+CONFIG_MTK_APUSYS_VPU_DEBUG = y
+#CONFIG_FTRACE = y
+CONFIG_DEBUG_FS = y
+
+EXTRA_CFLAGS += -DCONFIG_MTK_APUSYS_VPU
+EXTRA_CFLAGS += -DCONFIG_MTK_APUSYS_DEBUG
+EXTRA_CFLAGS += -DCONFIG_MTK_APUSYS_VPU_DEBUG
+#EXTRA_CFLAGS += -DCONFIG_FTRACE
+EXTRA_CFLAGS += -DCONFIG_DEBUG_FS
 
 # assign value
 UTIL_DIR = util
@@ -121,26 +133,8 @@ apusys-objs += $(REVISER_PLAT)/v_rv/reviser_plat_vrv.o
 
 
 # mnoc makefile
-EXTRA_CFLAGS  += -I$(src)/mnoc/$(APUSYS_VERSION_MNOC)/common/
-EXTRA_CFLAGS  += -I$(src)/mnoc/$(APUSYS_VERSION_MNOC)/platform/
-EXTRA_CFLAGS  += -I$(src)/mnoc/$(APUSYS_VERSION_MNOC)/utilities/
 EXTRA_CFLAGS  += -I$(src)/mnoc/$(APUSYS_VERSION_MNOC)/interface/
-
-apusys-objs += mnoc/$(APUSYS_VERSION_MNOC)/common/mnoc_drv.o
-apusys-objs += mnoc/$(APUSYS_VERSION_MNOC)/common/mnoc_pmu.o
-apusys-objs += mnoc/$(APUSYS_VERSION_MNOC)/common/mnoc_tag.o
 apusys-objs += mnoc/$(APUSYS_VERSION_MNOC)/common/mnoc_rv.o
-apusys-objs += mnoc/$(APUSYS_VERSION_MNOC)/platform/mnoc_plat_device.o
-apusys-objs += mnoc/$(APUSYS_VERSION_MNOC)/platform/v1_50/mnoc_hw_v1_50.o
-apusys-objs += mnoc/$(APUSYS_VERSION_MNOC)/platform/v1_51/mnoc_hw_v1_51.o
-apusys-objs += mnoc/$(APUSYS_VERSION_MNOC)/platform/v1_52/mnoc_hw_v1_52.o
-apusys-objs += mnoc/$(APUSYS_VERSION_MNOC)/utilities/mnoc_util.o
-ifneq (, $(CONFIG_MTK_QOS_FRAMEWORK))
-EXTRA_CFLAGS  += -I$(src)/drivers/misc/mediatek/qos/
-apusys-objs += mnoc/$(APUSYS_VERSION_MNOC)/common/mnoc_dbg.o
-apusys-objs += mnoc/$(APUSYS_VERSION_MNOC)/common/mnoc_qos.o
-apusys-objs += mnoc/$(APUSYS_VERSION_MNOC)/common/mnoc_qos_sys.o
-endif
 
 # debug makefile
 EXTRA_CFLAGS  += -I$(src)/debug/$(APUSYS_VERSION_DEBUG)/common/
@@ -223,14 +217,6 @@ apusys-objs += ipi/mtk_apu_rpmsg.o
 EXTRA_CFLAGS  += -I$(src)/sw_logger/
 apusys-objs += sw_logger/sw_logger.o
 
-# mvpu
-EXTRA_CFLAGS  += -I$(src)/mvpu/
-#apusys-objs += mvpu/mvpu_driver.o
-#apusys-objs += mvpu/mvpu_plat_device.o
-#apusys-objs += mvpu/mvpu_ipi.o
-#apusys-objs += mvpu/mvpu_sysfs.o
-#apusys-objs += mvpu/mvpu_sec.o
-
 # aps
 EXTRA_CFLAGS  += -I$(src)/aps/
 apusys-objs += aps/aps_driver.o
@@ -262,6 +248,3 @@ modules_install:
 
 clean:
 	$(MAKE) -C $(KERNEL_SRC) M=$(SRC) clean
-#	rm -rf *.o *~ .depend .*.cmd *.ko *.mod.c
-#	rm -rf Module.markers Module.symvers modules.order
-#	rm -rf .tmp_versions Modules.symvers

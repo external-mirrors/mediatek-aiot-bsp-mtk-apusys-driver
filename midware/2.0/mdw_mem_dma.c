@@ -15,8 +15,6 @@
 #include "mdw_mem.h"
 #include "mdw_trace.h"
 
-#define ERIC_DEBUG	(0)
-
 MODULE_IMPORT_NS(DMA_BUF);
 
 struct mdw_mem_dma_attachment {
@@ -211,11 +209,7 @@ static struct sg_table *mdw_dmabuf_map_dma(struct dma_buf_attachment *attach,
 {
 	struct mdw_mem_dma_attachment *a = attach->priv;
 	struct sg_table *table = NULL;
-#if ERIC_DEBUG
-	int attr = attach->dma_map_attrs;
-#else
 	int attr = 0;
-#endif
 	int ret = 0;
 
 	table = a->sgt;
@@ -237,11 +231,8 @@ static void mdw_dmabuf_unmap_dma(struct dma_buf_attachment *attach,
 				    enum dma_data_direction dir)
 {
 	struct mdw_mem_dma_attachment *a = attach->priv;
-#if ERIC_DEBUG
-	int attr = attach->dma_map_attrs;
-#else
 	int attr = 0;
-#endif
+
 	mdw_mem_debug("\n");
 
 	if (a->uncached)

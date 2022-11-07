@@ -8,10 +8,7 @@
 #include "apusys_device.h"
 #include "reviser_cmn.h"
 #include "reviser_import.h"
-
-#define ERIC_DEBUG	(0)
-
-#if ERIC_DEBUG
+#if IS_ENABLED(CONFIG_MTK_SLBC)
 #include "slbc_ops.h"
 #endif
 
@@ -19,7 +16,7 @@ int reviser_alloc_slb(uint32_t type, uint32_t size, uint64_t *ret_addr,
 						uint64_t *ret_size, uint32_t slb_wait_time)
 {
 	int ret = 0;
-#if ERIC_DEBUG
+#if IS_ENABLED(CONFIG_MTK_SLBC)
 	struct slbc_data slb;
 
 	slb.paddr = 0;
@@ -59,8 +56,7 @@ out:
 int reviser_free_slb(uint32_t type, uint64_t addr)
 {
 	int ret = 0;
-
-#if ERIC_DEBUG
+#if IS_ENABLED(CONFIG_MTK_SLBC)
 	struct slbc_data slb;
 
 	switch (type) {

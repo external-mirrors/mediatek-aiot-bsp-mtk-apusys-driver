@@ -197,3 +197,19 @@ void mnoc_rv_clear(void)
 	unregister_rpmsg_driver(&mnoc_rpmsg_driver);
 	kobject_del(eRdev.mnocRV_root);
 }
+
+/* for apusys_init() */
+int mnoc_init(struct apusys_core_info *info)
+{
+	pr_info("%s in\n", __func__);
+	mnoc_rv_setup(info);
+	return 0;
+}
+
+void mnoc_exit(void)
+{
+	unregister_rpmsg_driver(&mnoc_rpmsg_driver);
+	sysfs_remove_file(eRdev.mnocRV_root, &mnoc_log_lv_attr.attr);
+	kobject_del(eRdev.mnocRV_root);
+}
+

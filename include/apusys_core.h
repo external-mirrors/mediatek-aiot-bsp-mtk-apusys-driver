@@ -8,8 +8,6 @@ struct apusys_core_info {
 	struct dentry *dbg_root;
 };
 
-#define ERIC_DEBUG	(0)
-
 /* declare init/exit func at other module */
 int mdw_init(struct apusys_core_info *info);
 void mdw_exit(void);
@@ -21,8 +19,6 @@ int mdla_init(struct apusys_core_info *info);
 void mdla_exit(void);
 int vpu_init(struct apusys_core_info *info);
 void vpu_exit(void);
-int mvpu_init(struct apusys_core_info *info);
-void mvpu_exit(void);
 int mnoc_init(struct apusys_core_info *info);
 void mnoc_exit(void);
 int apu_power_drv_init(struct apusys_core_info *info);
@@ -65,13 +61,12 @@ static int (*apusys_init_func[])(struct apusys_core_info *) = {
 	edma_init,
 	aps_init,
 	mdla_init,
-//#if IS_ENABLED(CONFIG_MTK_APUSYS_VPU)
+#if IS_ENABLED(CONFIG_MTK_APUSYS_VPU)
 	vpu_init,
-//#endif
+#endif
 #if IS_ENABLED(CONFIG_MTK_APUSYS_DEBUG)
 	debug_init,
 #endif
-//	mvpu_init,	//ERIC_DEBUG
 	apu_rproc_init,
 	//aov_init,
 };
@@ -84,12 +79,11 @@ static void (*apusys_exit_func[])(void) = {
 	//aov_exit,
 	apu_rproc_exit,
 #if IS_ENABLED(CONFIG_MTK_APUSYS_DEBUG)
-//	mvpu_exit,	//ERIC_DEBUG
 	debug_exit,
 #endif
-//#if IS_ENABLED(CONFIG_MTK_APUSYS_VPU)
+#if IS_ENABLED(CONFIG_MTK_APUSYS_VPU)
 	vpu_exit,
-//#endif
+#endif
 	mdla_exit,
 	edma_exit,
 	aps_exit,

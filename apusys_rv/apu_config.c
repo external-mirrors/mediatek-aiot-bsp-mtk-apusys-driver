@@ -16,7 +16,6 @@
 #include "apu_config.h"
 #include "sw_logger.h"
 #include "hw_logger.h"
-//#include "mvpu_plat_device.h"	//ERIC_DEBUG
 
 void apu_config_user_ptr_init(const struct mtk_apu *apu)
 {
@@ -89,15 +88,13 @@ int apu_config_setup(struct mtk_apu *apu)
 	//@@@	goto out;
 	//@@@}
 
-//#if IS_ENABLED(CONFIG_MTK_APUSYS_VPU)
-
+#if IS_ENABLED(CONFIG_MTK_APUSYS_VPU)
 	ret = vpu_set_init_info(apu);
 	if (ret) {
 		dev_info(apu->dev, "apu vpu config init failed\n");
 		goto out;
 	}
-	
-//#endif
+#endif
 
 	//@@@ret = power_set_chip_info(apu);
 	//@@@if (ret) {
@@ -117,14 +114,6 @@ int apu_config_setup(struct mtk_apu *apu)
 		goto out;
 	}
 
-#if 0 //ERIC_DEBUG
-	ret = mvpu_config_init(apu);
-	if (ret) {
-		dev_info(apu->dev, "mvpu config init failed\n");
-		goto out;
-	}
-#endif
-
 	return 0;
 
 out:
@@ -134,10 +123,6 @@ out:
 void apu_config_remove(struct mtk_apu *apu)
 {
 	apu_ipi_config_remove(apu);
-
-#if 0	//ERIC_DEBUG
-	mvpu_config_remove(apu);
-#endif
 
 	dma_free_coherent(apu->dev, CONFIG_SIZE,
 		apu->conf_buf, apu->conf_da);

@@ -30,7 +30,6 @@
 #include "mt8188_apu_devfreq_cooling.h"
 
 #define LOCAL_DBG	(0)
-#define ERIC_DEBUG	(0)
 
 int g_pwr_log_level = 7; //APUSYS_PWR_LOG_ERR;
 
@@ -75,7 +74,6 @@ static struct clk *clk_top_dsp7;
 
 struct tiny_dvfs_opp_tbl *opp_tbl;
 
-#if ERIC_DEBUG
 static uint32_t apusys_pwr_smc_call(struct device *dev, uint32_t smc_id,
 		uint32_t a2)
 {
@@ -87,9 +85,9 @@ static uint32_t apusys_pwr_smc_call(struct device *dev, uint32_t smc_id,
 		dev_info(dev, "%s: smc call %d return error(%ld)\n",
 				__func__,
 				smc_id, res.a0);
+
 	return res.a0;
 }
-#endif
 
 #if APU_POWER_INIT
 /* WARNING: can not call this API after acc initial or may cause bus hang ! */
@@ -129,6 +127,7 @@ static int init_opp_table(struct platform_device *pdev)
 				   "PLL_MVPU", "PLL_MDLA"};
 	static const char * const buck_name[] = {"BUCK_VAPU", "BUCK_VSRAM",
 					  "BUCK_VCORE"};
+	struct tiny_dvfs_opp_entry tmp_entry = {0};
 	struct of_phandle_iterator it;
 	struct device_node *np, *child_np = NULL;
 	struct device *dev = NULL;
@@ -194,6 +193,20 @@ static int init_opp_table(struct platform_device *pdev)
 
 	if (opp_tbl == NULL)
 		return 0;
+
+	/* Sort opp table by vapu */
+	for (i = 0; i < (opp_tbl->tbl_size - 1); i++) {
+		for (j = i + 1; j < opp_tbl->tbl_size; j++) {
+			if (opp_tbl->opp[j].vapu > opp_tbl->opp[i].vapu) {
+				memcpy(&tmp_entry, &opp_tbl->opp[j],
+					sizeof(struct tiny_dvfs_opp_entry));
+				memcpy(&opp_tbl->opp[j], &opp_tbl->opp[i],
+					sizeof(struct tiny_dvfs_opp_entry));
+				memcpy(&opp_tbl->opp[i], &tmp_entry,
+					sizeof(struct tiny_dvfs_opp_entry));
+			}
+		}
+	}
 
 	/* first line */
 	ret = sprintf(buf, "| # | %s |", buck_name[0]);
@@ -486,7 +499,8 @@ static void __apu_pll_init(void)
 		pcw_val = 0;
 		get_pll_pcw(pll_freq_out[pll_idx], &posdiv_val, &pcw_val);
 		LOG_DBG("[%s][%d] freq = %d, div = 0x%x, pcw = 0x%x\n",
-			__func__, __LINE__, pll_freq_out[pll_idx], posdiv_val, pcw_val);
+			__func__, __LINE__,
+			pll_freq_out[pll_idx], posdiv_val, pcw_val);
 
 		/*
 		 * postdiv offset (0x000C), [26:24] RG_PLL_POSDIV
@@ -913,7 +927,8 @@ static void are_dump_entry(int are_hw)
 				pr_info(
 					"APU_ARE_DUMP %d-%03d 0x%08x 0x%08x 0x%08lx 0x%08x %d\n",
 					are_hw, entry, reg, data,
-					(uintptr_t)target_addr, target_data, err_flag);
+					(uintptr_t)target_addr,
+					target_data, err_flag);
 			}
 		}
 
@@ -994,7 +1009,6 @@ static int __apu_wake_rpc_rcx(struct device *dev)
 		(u32)(apupw.phy_addr[apu_rpc] + APU_RPC_INTF_PWR_RDY),
 		readl(apupw.regs[apu_rpc] + APU_RPC_INTF_PWR_RDY));
 
-#if ERIC_DEBUG
 	apusys_pwr_smc_call(dev,
 			MTK_APUSYS_KERNEL_OP_APUSYS_PWR_RCX,
 			SMC_RCX_PWR_AFC_EN);
@@ -1003,18 +1017,6 @@ static int __apu_wake_rpc_rcx(struct device *dev)
 	apusys_pwr_smc_call(dev,
 			MTK_APUSYS_KERNEL_OP_APUSYS_PWR_RCX,
 			SMC_RCX_PWR_WAKEUP_RPC);
-#else
-
-//case SMC_RCX_PWR_AFC_EN:
-//	mmio_write_32(APU_RPC_BASE + APU_RPC_TOP_SEL_1,
-//			(mmio_read_32(APU_RPC_BASE + APU_RPC_TOP_SEL_1)
-//							| (0x1 << 16)));
-	apu_setl((0x1 << 16), apupw.regs[apu_rpc] + APU_RPC_TOP_SEL_1);
-
-//case SMC_RCX_PWR_WAKEUP_RPC:
-//	mmio_write_32(APU_RPC_BASE + APU_RPC_TOP_CON, 0x00000100);
-	apu_writel(0x00000100, apupw.regs[apu_rpc] + APU_RPC_TOP_CON);
-#endif
 
 	ret = readl_relaxed_poll_timeout_atomic(
 			(apupw.regs[apu_rpc] + APU_RPC_INTF_PWR_RDY),
@@ -1038,19 +1040,10 @@ static int __apu_wake_rpc_rcx(struct device *dev)
 		goto out;
 	}
 
-#if ERIC_DEBUG
 	/* clear vcore/rcx cgs */
 	apusys_pwr_smc_call(dev,
 			MTK_APUSYS_KERNEL_OP_APUSYS_PWR_RCX,
 			SMC_RCX_PWR_CG_EN);
-#else
-//case SMC_RCX_PWR_CG_EN:
-//	mmio_write_32(APU_VCORE_BASE + APUSYS_VCORE_CG_CLR, 0xFFFFFFFF);
-//	mmio_write_32(APU_RCX_BASE + APU_RCX_CG_CLR, 0xFFFFFFFF);
-
-	apu_writel(0xFFFFFFFF, apupw.regs[apu_vcore] + APUSYS_VCORE_CG_CLR);
-	apu_writel(0xFFFFFFFF, apupw.regs[apu_rcx] + APU_RCX_CG_CLR);
-#endif
 
 out:
 	return ret;
@@ -1067,7 +1060,8 @@ static int __apu_wake_rpc_acx(struct device *dev, enum t_acx_id acx_id)
 		rpc_lite_base = apu_acx0_rpc_lite;
 		acx_base = apu_acx0;
 	} else {
-		dev_info(dev, "[%s] acx_id(acx_id) shouble be ACX0\n", __func__);
+		dev_info(dev, "[%s] acx_id(acx_id) shouble be ACX0\n",
+				__func__);
 		goto out;
 	}
 
@@ -1160,7 +1154,8 @@ static int __apu_pwr_ctl_acx_engines(struct device *dev,
 			apupw.regs[rpc_lite_base] + APU_RPC_SW_FIFO_WE);
 	ret = readl_relaxed_poll_timeout_atomic(
 			(apupw.regs[rpc_lite_base] + APU_RPC_INTF_PWR_RDY),
-			val, (val & dev_mtcmos_chk) == dev_mtcmos_chk, 50, 200000);
+			val, (val & dev_mtcmos_chk) == dev_mtcmos_chk,
+			50, 200000);
 	if (ret) {
 		pr_info("%s config acx%d_rpc 0x%x fail, ret %d\n",
 				__func__, acx_id, dev_mtcmos_ctl, ret);
@@ -1746,10 +1741,8 @@ static int mt8188_apu_top_func(struct platform_device *pdev,
 		print_hex_dump(KERN_ERR, buf, DUMP_PREFIX_OFFSET, 16, 4,
 				apupw.regs[apu_pcu], 0x100, true);
 
-#if ERIC_DEBUG
 		apusys_pwr_smc_call(&pdev->dev,
 				MTK_APUSYS_KERNEL_OP_APUSYS_PWR_DUMP, 0);
-#endif
 
 #if DEBUG_DUMP_REG
 		aputop_dump_all_reg();

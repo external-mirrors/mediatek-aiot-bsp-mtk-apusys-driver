@@ -14,7 +14,6 @@ static struct mutex regdump_lock;
 static uint32_t apusys_rv_smc_call(struct device *dev, uint32_t smc_id,
 	uint32_t a2)
 {
-#if 0 //ERIC_DEBUG
 	struct arm_smccc_res res;
 
 	arm_smccc_smc(MTK_SIP_APUSYS_CONTROL, smc_id,
@@ -25,8 +24,6 @@ static uint32_t apusys_rv_smc_call(struct device *dev, uint32_t smc_id,
 			smc_id, res.a0);
 
 	return res.a0;
-#endif
-	return 0;
 }
 
 void apu_regdump(void)

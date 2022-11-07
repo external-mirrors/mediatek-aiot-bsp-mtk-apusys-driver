@@ -17,8 +17,7 @@
 #include <linux/dma-mapping.h>
 
 #define LOCAL_TRACE 0
-#define IMAGE_VERIFICATION_READY	(0)
-#define ERIC_DEBUG			(0)
+#define IMAGE_VERIFICATION_READY	(1)
 
 /* security boot */
 /*
@@ -52,8 +51,6 @@ static uint32_t apusys_rv_loadimage_smc_call(struct device *dev,
 					     uint32_t smc_id, uint32_t a2,
 					     uint32_t a3, uint32_t a4)
 {
-#if ERIC_DEBUG
-#if APUSYS_SECURE
 	struct arm_smccc_res res;
 
 	arm_smccc_smc(MTK_SIP_APUSYS_CONTROL, smc_id,
@@ -64,11 +61,6 @@ static uint32_t apusys_rv_loadimage_smc_call(struct device *dev,
 			smc_id, res.a0);
 
 	return res.a0;
-#else
-	return 0;
-#endif
-#endif
-	return 0;
 }
 
 static int apusys_rv_load_fw(struct apusys_secure_info_t *sec_info,
@@ -465,7 +457,8 @@ int platform_load_apusys_rv(struct mtk_apu *apu,
 	if (apu->platdata->flags & F_SECURE_BOOT) {
 		memcpy(sec_info_va, ((void *)sec_info),
 		       sizeof(struct apusys_secure_info_t));
-//		__flush_dcache_area(apu_img_base_va, resource_size(&r));
+		dma_sync_single_for_device(apu->power_dev, apu_img_base_pa,
+						resource_size(&r), 0);
 
 		ret = apusys_rv_loadimage_smc_call(apu->dev,
 			MTK_APUSYS_KERNEL_OP_APUSYS_RV_SETUP_APU_IMG_MEM,

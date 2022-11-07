@@ -278,7 +278,6 @@ static uint32_t dbg_read_csr(struct mtk_apu *apu, uint32_t csr_id)
 static uint32_t apusys_rv_smc_call(struct device *dev, uint32_t smc_id,
 	uint32_t a2)
 {
-#if 0 //ERIC_DEBUG
 	struct arm_smccc_res res;
 
 	dev_info(dev, "%s: smc call %d\n",
@@ -294,8 +293,6 @@ static uint32_t apusys_rv_smc_call(struct device *dev, uint32_t smc_id,
 			__func__, smc_id, res.a0);
 
 	return res.a0;
-#endif
-	return 0;
 }
 
 static void apu_coredump_work_func(struct work_struct *p_work)
