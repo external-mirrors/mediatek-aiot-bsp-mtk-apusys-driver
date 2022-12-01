@@ -1,9 +1,12 @@
+CONFIG_DEVFREQ_THERMAL = y
+
 # common part
 EXTRA_CFLAGS  += -I$(top)/drivers/devfreq/
 EXTRA_CFLAGS  += -I$(top)/drivers/soc/mediatek/
 EXTRA_CFLAGS  += -I$(top)/drivers/misc/mediatek/include
 EXTRA_CFLAGS  += -I$(top)/debug/
 EXTRA_CFLAGS  += -I$(top)/include/
+EXTRA_CFLAGS  += -DCONFIG_DEVFREQ_THERMAL
 
 # apusys power driver v2.5
 EXTRA_CFLAGS  += -I$(top)/power/2.5/inc/
@@ -28,7 +31,7 @@ SRC += apu_top_entry.o
 
 ifeq ($(CONFIG_DEVFREQ_THERMAL),y)
 SRC += 3.0/apu_devfreq_cooling.o
-ifneq ($(wildcard $(top)/3.0/platform/mt8188_apu_devfreq_cooling.c),)
+ifneq ($(wildcard $(top)/power/3.0/platform/mt8188_apu_devfreq_cooling.c),)
 SRC += 3.0/platform/mt8188_apu_devfreq_cooling.o
 endif
 endif
