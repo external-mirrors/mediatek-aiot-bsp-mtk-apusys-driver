@@ -16,7 +16,6 @@
 #include <asm/cacheflush.h>
 #include <linux/dma-mapping.h>
 
-#define LOCAL_TRACE 0
 #define IMAGE_VERIFICATION_READY	(1)
 
 /* security boot */
@@ -64,7 +63,6 @@ static uint32_t apusys_rv_loadimage_smc_call(struct device *dev,
 }
 
 static int apusys_rv_load_fw(struct apusys_secure_info_t *sec_info,
-			     const char *part_name, off_t sec_mem_size,
 			     void *sec_mem_addr_va, struct mtk_apu *apu)
 {
 	unsigned int apusys_pmsize, apusys_xsize;
@@ -289,6 +287,71 @@ static int apusys_load_image(const char *part_name, struct mtk_apu *apu)
 	return ret;
 }
 
+static int apusys_rv_fill_sec_info(struct device *dev,
+					uint64_t apusys_part_size,
+					struct apusys_secure_info_t *sec_info)
+{
+	struct device_node *np = dev->of_node;
+	size_t tmp_ofs = 0;
+	uint64_t coredump_buf_sz = 0, sec_mem_sz = 0;
+	int out_value;
+
+	sec_info->up_code_buf_ofs = 0;
+	if (of_property_read_u32(np, "up_code_buf_sz", &out_value) < 0)
+		goto out;
+	sec_info->up_code_buf_sz = out_value;
+	tmp_ofs = sec_info->up_code_buf_ofs + sec_info->up_code_buf_sz;
+	pr_info("%s: up_code_buf_sz is 0x%x\n",
+		__func__, sec_info->up_code_buf_sz);
+
+	sec_info->up_coredump_ofs = apusys_part_size - (0x200) + tmp_ofs;
+	if (of_property_read_u32(np, "up_coredump_buf_sz", &out_value) < 0)
+		goto out;
+	sec_info->up_coredump_sz = out_value;
+	tmp_ofs = sec_info->up_coredump_ofs + sec_info->up_coredump_sz;
+	pr_info("%s: up_coredump_ofs is 0x%x, up_coredump_sz is 0x%x\n",
+		__func__, sec_info->up_coredump_ofs, out_value);
+
+	sec_info->mdla_coredump_ofs = tmp_ofs;
+	if (of_property_read_u32(np, "mdla_coredump_buf_sz", &out_value) < 0)
+		goto out;
+	sec_info->mdla_coredump_sz = out_value;
+	tmp_ofs = sec_info->mdla_coredump_ofs + sec_info->mdla_coredump_sz;
+	pr_info("%s: mdla_coredump_ofs is 0x%x, mdla_coredump_sz is 0x%x\n",
+		__func__, sec_info->mdla_coredump_ofs, out_value);
+
+
+	sec_info->mvpu_coredump_ofs = tmp_ofs;
+	if (of_property_read_u32(np, "mvpu_coredump_buf_sz", &out_value) < 0)
+		goto out;
+	sec_info->mvpu_coredump_sz = out_value;
+	tmp_ofs = sec_info->mvpu_coredump_ofs + sec_info->mvpu_coredump_sz;
+	pr_info("%s: mvpu_coredump_ofs is 0x%x, mvpu_coredump_sz is 0x%x\n",
+		__func__, sec_info->mvpu_coredump_ofs, out_value);
+
+	sec_info->mvpu_sec_coredump_ofs = tmp_ofs;
+	if (of_property_read_u32(np, "mvpu_sec_coredump_buf_sz", &out_value) < 0)
+		goto out;
+	sec_info->mvpu_sec_coredump_sz = out_value;
+	pr_info("%s: mvpu_sec_coredump_ofs is 0x%x, mvpu_sec_coredump_sz is 0x%x\n",
+		__func__, sec_info->mvpu_sec_coredump_ofs, out_value);
+
+	coredump_buf_sz = sec_info->up_coredump_sz +
+				sec_info->mdla_coredump_sz +
+				sec_info->mvpu_coredump_sz +
+				sec_info->mvpu_sec_coredump_sz;
+
+	sec_mem_sz = ROUNDUP(apusys_part_size - (0x200) +
+				sec_info->up_code_buf_sz + coredump_buf_sz,
+				APUSYS_MEM_IOVA_ALIGN);
+
+	sec_info->total_sz = sec_mem_sz;
+
+	return 0;
+out:
+	return -EINVAL;
+}
+
 int platform_load_apusys_rv(struct mtk_apu *apu,
 				 struct platform_device *pdev)
 {
@@ -374,117 +437,47 @@ int platform_load_apusys_rv(struct mtk_apu *apu,
 		sec_mem_addr_va = apu_img_base_va + sec_mem_addr_off;
 		pr_info("%s: apu_img_base_pa is 0x%llx, apu_img_base_va is 0x%llx\n",
 			__func__, apu_img_base_pa, (u64)apu_img_base_va);
-		pr_info("%s: sec_info_pa is 0x%llx, sec_info_va is 0x%llx, sec_info_mem_size is 0x%lx\n",
-			__func__, sec_info_pa,
-			(u64)sec_info_va, sec_info_mem_size);
-		pr_info("%s: sec_mem_addr_pa is 0x%llx, sec_mem_addr_va is 0x%llx\n",
-			__func__, sec_mem_addr_pa, (u64)sec_mem_addr_va);
+		pr_info("%s: sec_info_pa is 0x%llx, sec_info_va is 0x%llx\n",
+			__func__, sec_info_pa, (u64)sec_info_va);
 		pr_info("%s: apu->fw->data is 0x%llx\n",
 			__func__, (u64)(void *)apu->fw->data);
 
+		/* prepare apu secure boot in atf */
 		memcpy(apu_img_base_va, ((void *)apu->fw->data), apu->fw->size);
-		pr_info("copy fw to reserve memory\n");
-	} else {
-		sec_mem_addr_pa = resv_mem_pa;
-		sec_mem_addr_va = resv_mem_va;
-	}
 
-	/* fill in dts property sec_info */
-	sec_info->up_code_buf_ofs = 0;
-	ret = of_property_read_u32(np, "up_code_buf_sz", &out_value);
-	if (ret < 0) {
-		pr_err("%s: up_code_buf_sz not found\n", __func__);
-		goto err_apusys_rv_get_buf_sz;
-	}
-
-	sec_info->up_code_buf_sz = out_value;
-	pr_info("%s: up_code_buf_sz is 0x%x\n",
-		__func__, sec_info->up_code_buf_sz);
-	sec_info->up_coredump_ofs = sec_info->up_code_buf_ofs +
-					sec_info->up_code_buf_sz +
-					apu->fw->size - (0x200);
-
-	ret = of_property_read_u32(np, "up_coredump_buf_sz", &out_value);
-	if (ret < 0)
-		goto err_apusys_rv_get_buf_sz;
-
-	sec_info->up_coredump_sz = out_value;
-	pr_info("%s: up_coredump_ofs is 0x%x, up_coredump_sz is 0x%x\n",
-		__func__, sec_info->up_coredump_ofs, out_value);
-
-	sec_info->mdla_coredump_ofs = sec_info->up_coredump_ofs +
-						sec_info->up_coredump_sz;
-	ret = of_property_read_u32(np, "mdla_coredump_buf_sz", &out_value);
-	if (ret < 0)
-		goto err_apusys_rv_get_buf_sz;
-
-	sec_info->mdla_coredump_sz = out_value;
-	pr_info("%s: mdla_coredump_ofs is 0x%x, mdla_coredump_sz is 0x%x\n",
-		__func__, sec_info->mdla_coredump_ofs, out_value);
-
-	sec_info->mvpu_coredump_ofs =
-		sec_info->mdla_coredump_ofs + sec_info->mdla_coredump_sz;
-	ret = of_property_read_u32(np, "mvpu_coredump_buf_sz", &out_value);
-	if (ret < 0)
-		goto err_apusys_rv_get_buf_sz;
-
-	sec_info->mvpu_coredump_sz = out_value;
-	pr_info("%s: mvpu_coredump_ofs is 0x%x, mvpu_coredump_sz is 0x%x\n",
-		__func__, sec_info->mvpu_coredump_ofs, out_value);
-
-	sec_info->mvpu_sec_coredump_ofs =
-		sec_info->mvpu_coredump_ofs + sec_info->mvpu_coredump_sz;
-	ret = of_property_read_u32(np, "mvpu_sec_coredump_buf_sz", &out_value);
-	if (ret < 0)
-		goto err_apusys_rv_get_buf_sz;
-
-	sec_info->mvpu_sec_coredump_sz = out_value;
-	pr_info("%s: mvpu_sec_coredump_ofs is 0x%x, mvpu_sec_coredump_sz is 0x%x\n",
-		__func__, sec_info->mvpu_sec_coredump_ofs, out_value);
-
-	coredump_buf_sz = sec_info->up_coredump_sz +
-				sec_info->mdla_coredump_sz +
-				sec_info->mvpu_coredump_sz +
-				sec_info->mvpu_sec_coredump_sz;
-
-	sec_mem_size = ROUNDUP(apu->fw->size - (0x200) +
-					sec_info->up_code_buf_sz +
-					coredump_buf_sz,
-			       APUSYS_MEM_IOVA_ALIGN);
-	sec_info->total_sz = sec_mem_size;
-
-	/* security boot */
-	if (apu->platdata->flags & F_SECURE_BOOT) {
-		memcpy(sec_info_va, ((void *)sec_info),
-		       sizeof(struct apusys_secure_info_t));
 		dma_sync_single_for_device(apu->power_dev, apu_img_base_pa,
 						resource_size(&r), 0);
 
-		ret = apusys_rv_loadimage_smc_call(apu->dev,
-			MTK_APUSYS_KERNEL_OP_APUSYS_RV_SETUP_APU_IMG_MEM,
-			r.start, sec_mem_addr_off, apu->fw->size);
-		if (ret < 0)
-			goto err_smc_setup_secure_mem;
+		pr_info("copy fw to reserve memory\n");
 
 		ret = apusys_rv_loadimage_smc_call(apu->dev,
-			MTK_APUSYS_KERNEL_OP_APUSYS_RV_SETUP_SECURE_MEM,
-			sec_mem_addr_pa, sec_mem_size, 0);
-		if (ret < 0)
-			goto err_smc_setup_secure_mem;
+			MTK_APUSYS_KERNEL_OP_APUSYS_RV_LOAD_IMAGE,
+			resv_mem_pa, resource_size(&r), apu->fw->size);
+		if (ret) {
+			pr_info("%s: apu sec load img failed(%d)",
+				__func__, ret);
+			goto err_apu_sec_load_img;
+		}
 
-		ret = apusys_rv_loadimage_smc_call(apu->dev,
-			MTK_APUSYS_KERNEL_OP_APUSYS_RV_LOAD_APU_IMG,
-			sec_info_pa, 0, 0);
-		if (ret < 0)
-			goto err_smc_setup_secure_mem;
-
+		/* get back the sec_info content updated by atf */
 		memcpy(((void *)sec_info), sec_info_va,
 			sizeof(struct apusys_secure_info_t));
 	} else {
+		sec_mem_addr_pa = resv_mem_pa;
+		sec_mem_addr_va = resv_mem_va;
+
+		/* fill in dts property sec_info */
+		ret = apusys_rv_fill_sec_info(&pdev->dev, apu->fw->size,
+						sec_info);
+		if (ret) {
+			pr_info("%s: apusys_rv_fill_sec_info failed(%d)\n",
+				__func__, ret);
+			goto err_apusys_fill_sec_info;
+		}
+
 		/* load apusys FWs to rv_secure mem */
-		ret = apusys_rv_load_fw(sec_info, part_name,
-					sec_mem_size, sec_mem_addr_va, apu);
-		if (ret != 0) {
+		ret = apusys_rv_load_fw(sec_info, sec_mem_addr_va, apu);
+		if (ret) {
 			pr_err("%s: apusys_rv_load_fw fail(%d)\n",
 				__func__, ret);
 			goto err_load_partition;
@@ -504,11 +497,19 @@ int platform_load_apusys_rv(struct mtk_apu *apu,
 						resource_size(&r), 0);
 	}
 
+	/* calc apu aee coredump mem info */
+	sec_mem_size = sec_info->total_sz;
+	coredump_buf_sz = sec_info->up_coredump_sz +
+				sec_info->mdla_coredump_sz +
+				sec_info->mvpu_coredump_sz +
+				sec_info->mvpu_sec_coredump_sz;
+
 	xfile_buf_sz = sec_info->up_xfile_sz + sec_info->mdla_xfile_sz +
 			sec_info->mvpu_xfile_sz + sec_info->mvpu_sec_xfile_sz;
 	pr_info("%s: xfile_buf_sz = 0x%x, sizeof(*aee_coredump_info) = 0x%x, coredump_buf_sz = 0x%x\n",
 		__func__, xfile_buf_sz,
 		(u32)sizeof(*aee_coredump_info), coredump_buf_sz);
+
 	ret = of_property_read_u32(np, "regdump_buf_sz", &out_value);
 	if (ret < 0)
 		goto err_apusys_rv_get_regdump_buf_sz;
@@ -525,19 +526,8 @@ int platform_load_apusys_rv(struct mtk_apu *apu,
 					ROUNDUP(sec_mem_size + APUSYS_IOVA_PAGE,
 						APUSYS_MEM_ALIGN);
 
-	if (apu->platdata->flags & F_SECURE_BOOT) {
-		ret = apusys_rv_loadimage_smc_call(apu->dev,
-			MTK_APUSYS_KERNEL_OP_APUSYS_RV_SETUP_AEE_COREDUMP_MEM,
-			aee_coredump_mem_addr_pa, aee_coredump_mem_size, 0);
-		if (ret < 0)
-			goto err_smc_setup_aee_coredump_mem;
-
-		ret = apusys_rv_loadimage_smc_call(apu->dev,
-		MTK_APUSYS_KERNEL_OP_APUSYS_RV_INITIALIZE_AEE_COREDUMP_BUFFER,
-			regdump_buf_sz, 0, 0);
-		if (ret < 0)
-			goto err_apusys_rv_initialize_aee_coredump_buf;
-	} else {
+	if (!(apu->platdata->flags & F_SECURE_BOOT)) {
+		/* init aee coredump buf info */
 		ret = apusys_rv_initialize_aee_coredump_buf(aee_coredump_info,
 					sec_info, aee_coredump_mem_addr_va,
 					sec_mem_addr_va, regdump_buf_sz);
@@ -563,10 +553,10 @@ int platform_load_apusys_rv(struct mtk_apu *apu,
 	return ret;
 
 err_apusys_rv_initialize_aee_coredump_buf:
-err_smc_setup_aee_coredump_mem:
 err_apusys_rv_get_regdump_buf_sz:
-err_smc_setup_secure_mem:
 err_load_partition:
+err_apusys_fill_sec_info:
+err_apu_sec_load_img:
 	release_firmware(apu->fw);
 
 err_apusys_rv_get_buf_sz:
@@ -574,4 +564,3 @@ err_apusys_rv_get_buf_sz:
 
 	return ret;
 }
-
