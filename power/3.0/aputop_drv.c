@@ -176,6 +176,7 @@ static int apu_top_resume(struct device *dev)
 
 static const struct of_device_id of_match_apu_top[] = {
 	{ .compatible = "mt8188,apu_top_3", .data = &mt8188_plat_data},
+	{ .compatible = "mt8195,apu_top_3", .data = &mt8195_plat_data},
 	{ /* end of list */},
 };
 

@@ -207,6 +207,7 @@ static int apu_dram_boot_init(struct mtk_apu *apu)
 			apu->apusys_sec_info->up_code_buf_ofs;
 		if (apu->platdata->flags & F_MT8195_PLAT) {
 			apu->code_da = APU_SEC_FW_IOVA_MT8195;
+			dev_info(dev, "%s: iommu_map\n", __func__);
 			ret = iommu_map(domain, APU_SEC_FW_IOVA_MT8195,
 					apu->apusys_sec_mem_start,
 					apu->apusys_sec_mem_size, IOMMU_READ|IOMMU_WRITE);
@@ -601,6 +602,7 @@ static int apu_remove(struct platform_device *pdev)
 
 static const struct of_device_id mtk_apu_of_match[] = {
 	{ .compatible = "mediatek,mt8188-apusys_rv", .data = &mt8188_platdata},
+	{ .compatible = "mediatek,mt8195-apusys_rv", .data = &mt8195_platdata},
 	{},
 };
 

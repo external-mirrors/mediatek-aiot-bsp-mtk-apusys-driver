@@ -22,10 +22,18 @@ SRC += 3.0/aputop_drv.o
 SRC += 3.0/aputop_rpmsg.o
 
 ifneq ($(wildcard $(top)/power/3.0/platform/mt8188_aputop.c),)
+subdir-ccflags-y += -DMT8188_PLAT_DATA
 SRC += 3.0/platform/mt8188_aputop.o
 endif
 ifneq ($(wildcard $(top)/power/3.0/platform/mt8188_pwr_func.c),)
 SRC += 3.0/platform/mt8188_pwr_func.o
+endif
+ifneq ($(wildcard $(top)/power/3.0/platform/mt8195_aputop.c),)
+subdir-ccflags-y += -DMT8195_PLAT_DATA
+SRC += 3.0/platform/mt8195_aputop.o
+endif
+ifneq ($(wildcard $(top)/power/3.0/platform/mt8195_pwr_func.c),)
+SRC += 3.0/platform/mt8195_pwr_func.o
 endif
 SRC += apu_top_entry.o
 
@@ -33,6 +41,9 @@ ifeq ($(CONFIG_DEVFREQ_THERMAL),y)
 SRC += 3.0/apu_devfreq_cooling.o
 ifneq ($(wildcard $(top)/power/3.0/platform/mt8188_apu_devfreq_cooling.c),)
 SRC += 3.0/platform/mt8188_apu_devfreq_cooling.o
+endif
+ifneq ($(wildcard $(top)/power/3.0/platform/mt8195_apu_devfreq_cooling.c),)
+SRC += 3.0/platform/mt8195_apu_devfreq_cooling.o
 endif
 endif
 

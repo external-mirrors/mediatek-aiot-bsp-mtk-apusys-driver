@@ -13,11 +13,11 @@
 
 
 SRC := $(shell pwd)
-MTK_PLATFORM = mt8188
+#MTK_PLATFORM = mt8195
 top := $(src)
 
 export top
-export MTK_PLATFORM
+#export MTK_PLATFORM
 
 # config
 CONFIG_MTK_APUSYS_VPU = y
@@ -207,6 +207,10 @@ apusys-objs += apusys_rv/apu_loadimage.o
 ifneq ($(wildcard $(src)/apusys_rv/2.0/mt8188_plat.c),)
 subdir-EXTRA_CFLAGS  += -DMT8188_APUSYS_RV_PLAT_DATA
 apusys-objs += apusys_rv/2.0/mt8188_plat.o
+endif
+ifneq ($(wildcard $(src)/apusys_rv/2.0/mt8195_plat.c),)
+subdir-EXTRA_CFLAGS  += -DMT8195_APUSYS_RV_PLAT_DATA
+apusys-objs += apusys_rv/2.0/mt8195_plat.o
 endif
 # ipi
 EXTRA_CFLAGS  += -I$(src)/ipi/
