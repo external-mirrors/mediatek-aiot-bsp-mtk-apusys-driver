@@ -14,7 +14,8 @@ In user space, APUSYS works with the Mediatek Neuron SDK to provides user with p
 
 ## Branch
 
-- The main branch is unused. 
-
-- For i1200 platform: use `mt8195` branch. The kernel driver is compatible with [mtk-v5.15-dev](https://gitlab.com/mediatek/aiot/bsp/linux/-/tree/mtk-v5.15-dev) and it is still under development and subject to design changes.
+- main: main branch is unused.
+- NP6_0: Current active. For G700 and G1200 platforms, neuropilot version 6.0. The kernel driver is compatible with [mtk-v5.15-dev](https://gitlab.com/mediatek/aiot/bsp/linux/-/tree/mtk-v5.15-dev) and it is still under development and subject to design changes.
+- mt8195: Deprecated. For G1200 platform, neuropilot version 5.0. The kernel driver is compatible with [mtk-v5.15-dev](https://gitlab.com/mediatek/aiot/bsp/linux/-/tree/mtk-v5.15-dev).
+- mt8188: Deprecated. For G700 platform, neuropilot version 6.0. The kernel driver is compatible with [mtk-v5.15-dev](https://gitlab.com/mediatek/aiot/bsp/linux/-/tree/mtk-v5.15-dev).
 
