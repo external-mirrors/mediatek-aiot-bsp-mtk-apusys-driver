@@ -9,7 +9,7 @@
 
 #include "apu_top_entry.h"
 
-int g_apupw_drv_ver;
+int g_apupw_drv_ver = 3; // On IoT, default use power v3.0
 int g_apupw_enhanced_pwr_flow;
 
 static int __init apu_top_entry_init(void)
@@ -22,23 +22,20 @@ static int __init apu_top_entry_init(void)
 		return -ENODEV;
 	}
 
-	ret = apu_power_init();
-	if (ret)
-		return ret;
-
-	ret = apu_top_3_init();
-	if (ret) {
-		apu_power_exit();
-		return ret;
-	}
+	if (g_apupw_drv_ver != 3)
+		ret |= apu_power_init();	// 2.5
+	else
+		ret |= apu_top_3_init();	// 3.0
 
 	return ret;
 }
 
 static void __exit apu_top_entry_exit(void)
 {
-	apu_power_exit();
-	apu_top_3_exit();
+	if (g_apupw_drv_ver != 3)
+		apu_power_exit();	// 2.5
+	else
+		apu_top_3_exit();	// 3.0
 }
 
 // caller is middleware
