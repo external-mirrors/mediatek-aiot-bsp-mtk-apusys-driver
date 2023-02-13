@@ -737,10 +737,9 @@ static ssize_t set_debuglv(struct file *flip,
 	int ret;
 	unsigned int input = 0;
 
-	if (count + 1 >= 16)
-		return -ENOMEM;
+	if (count == 0 || count + 1 >= 16)
+		return -EINVAL;
 
-	count = count > strlen(buffer) ? strlen(buffer) : count;
 	ret = copy_from_user(tmp, buffer, count);
 	if (ret) {
 		HWLOGR_ERR("copy_from_user failed (%d)\n", ret);
@@ -866,10 +865,9 @@ static ssize_t set_debugAttr(struct file *flip,
 	int ret;
 	unsigned int input = 0;
 
-	if (count + 1 >= 16)
-		return -ENOMEM;
+	if (count == 0 || count + 1 >= 16)
+		return -EINVAL;
 
-	count = count > strlen(buffer) ? strlen(buffer) : count;
 	ret = copy_from_user(tmp, buffer, count);
 	if (ret) {
 		HWLOGR_ERR("copy_from_user failed (%d)\n", ret);
