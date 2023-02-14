@@ -1101,11 +1101,17 @@ static const struct of_device_id vpu_of_ids[] = {
 	{.compatible = "mediatek,mt6785-vpu_core", .data = &vpu_plat_mt67xx},
 	{.compatible = "mediatek,mt6779-vpu_core", .data = &vpu_plat_mt67xx},
 	{.compatible = "mediatek,mt8188-vpu_core", .data = &vpu_plat_mt8188},
-	{.compatible = "mediatek,mt8195-vpu_core", .data = &vpu_plat_mt8195},
+	{.compatible = "mediatek,mt8195-vpu_core0", .data = &vpu_plat_mt8195},
+	{}
+};
+static const struct of_device_id vpu_of_ids1[] = {
+	{.compatible = "mediatek,mt8195-vpu_core1", .data = &vpu_plat_mt8195},
 	{}
 };
 
+
 MODULE_DEVICE_TABLE(of, vpu_of_ids);
+MODULE_DEVICE_TABLE(of, vpu_of_ids1);
 
 static struct platform_driver vpu_plat_drv = {
 	.probe   = vpu_probe,
@@ -1116,6 +1122,16 @@ static struct platform_driver vpu_plat_drv = {
 	.of_match_table = vpu_of_ids,
 	}
 };
+static struct platform_driver vpu_plat_drv1 = {
+	.probe   = vpu_probe,
+	.remove  = vpu_remove,
+	.driver  = {
+	.name = "vpu1",
+	.owner = THIS_MODULE,
+	.of_match_table = vpu_of_ids1,
+	}
+};
+
 
 static void vpu_drv_release(struct kref *ref)
 {
@@ -1149,6 +1165,7 @@ int vpu_init(struct apusys_core_info *info)
 	vpu_init_algo();
 
 	ret = platform_driver_register(&vpu_plat_drv);
+	ret = platform_driver_register(&vpu_plat_drv1);
 
 	return ret;
 }
