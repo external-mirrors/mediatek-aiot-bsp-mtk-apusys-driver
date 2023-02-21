@@ -13,7 +13,11 @@
 
 
 #define EDMA_TAG "[edma]"
+
+#if IS_ENABLED(CONFIG_DEBUG_FS)
 #define EDMA_DEBUG
+#endif
+
 #ifdef EDMA_DEBUG
 
 #define LOG_DBG(x, args...) \

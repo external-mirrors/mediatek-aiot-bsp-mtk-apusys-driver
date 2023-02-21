@@ -353,7 +353,9 @@ static int edma_probe(struct platform_device *pdev)
 		}
 		platform_set_drvdata(pdev, edma_device);
 		dev_set_drvdata(dev, edma_device);
+#if IS_ENABLED(CONFIG_DEBUG_FS)
 		edma_create_sysfs(dev);
+#endif
 	}
 #endif
 	edma_initialize(edma_device);
@@ -383,7 +385,9 @@ static int edma_remove(struct platform_device *pdev)
 	device_destroy(edma_class, edma_device->edma_devt);
 	class_destroy(edma_class);
 
+#if IS_ENABLED(CONFIG_DEBUG_FS)
 	edma_remove_sysfs(&pdev->dev);
+#endif
 
 	return 0;
 }

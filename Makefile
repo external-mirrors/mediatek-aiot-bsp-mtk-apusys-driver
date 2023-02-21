@@ -21,16 +21,23 @@ export top
 
 # config
 CONFIG_MTK_APUSYS_VPU = y
+CONFIG_MTK_APUSYS_DEBUG = n
+CONFIG_MTK_APUSYS_VPU_DEBUG = n
+#CONFIG_FTRACE = y
+#CONFIG_DEBUG_FS = y
+
+ifeq ($(CONFIG_DEBUG_FS),y)
 CONFIG_MTK_APUSYS_DEBUG = y
 CONFIG_MTK_APUSYS_VPU_DEBUG = y
-#CONFIG_FTRACE = y
-CONFIG_DEBUG_FS = y
+endif
 
 EXTRA_CFLAGS += -DCONFIG_MTK_APUSYS_VPU
+#EXTRA_CFLAGS += -DCONFIG_FTRACE
+ifeq ($(CONFIG_DEBUG_FS),y)
 EXTRA_CFLAGS += -DCONFIG_MTK_APUSYS_DEBUG
 EXTRA_CFLAGS += -DCONFIG_MTK_APUSYS_VPU_DEBUG
-#EXTRA_CFLAGS += -DCONFIG_FTRACE
 EXTRA_CFLAGS += -DCONFIG_DEBUG_FS
+endif
 
 # assign value
 UTIL_DIR = util
@@ -92,7 +99,9 @@ apusys-objs += $(UTIL_DIR)/apu_bmap.o
 
 # edma driver makefile
 apusys-objs += edma/edma_driver.o
+ifeq ($(CONFIG_DEBUG_FS),y)
 apusys-objs += edma/edma_dbgfs.o
+endif
 apusys-objs += edma/edma_cmd_hnd.o
 apusys-objs += edma/edma_plat_device.o
 apusys-objs += edma/edma_v20.o
