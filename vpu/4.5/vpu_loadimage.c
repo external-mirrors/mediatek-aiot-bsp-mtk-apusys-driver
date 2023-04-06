@@ -366,7 +366,7 @@ int check_overlap(int *addr, int len)
 	return false;
 }
 
-static int set_property(struct vpu_device *vpu_device, struct prop_params *prop)
+int set_property(struct vpu_device *vpu_device, struct prop_params *prop)
 {
 	unsigned int i = 0, dsp_num = 0;
 	fdt32_t iram_prop[3][NODE_CONT_LEN] = {{0}, {0}, {0}};

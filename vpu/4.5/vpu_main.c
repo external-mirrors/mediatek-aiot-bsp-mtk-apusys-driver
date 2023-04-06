@@ -892,6 +892,9 @@ static int vpu_probe(struct platform_device *pdev)
 		vpu_init_drv_hw();
 		vpu_init_drv_met();
 		vpu_init_drv_tags();
+	} else {
+		pr_info("%s: vpu core %d set property\n", __func__, vd->id);
+		set_property(vd, &vpu_drv->prop);
 	}
 
 	ret = snprintf(vd->name, sizeof(vd->name), "vpu%d", vd->id);
@@ -1178,6 +1181,7 @@ void vpu_exit(void)
 	if (!vpu_drv) {
 		vpu_drv_debug("%s: platform_driver_unregister\n", __func__);
 		platform_driver_unregister(&vpu_plat_drv);
+		platform_driver_unregister(&vpu_plat_drv1);
 		return;
 	}
 
@@ -1194,6 +1198,7 @@ void vpu_exit(void)
 	mutex_unlock(&vpu_drv->lock);
 	vpu_drv_debug("%s: platform_driver_unregister\n", __func__);
 	platform_driver_unregister(&vpu_plat_drv);
+	platform_driver_unregister(&vpu_plat_drv1);
 	vpu_exit_drv_tags();
 	vpu_exit_drv_met();
 	vpu_exit_drv_hw();
