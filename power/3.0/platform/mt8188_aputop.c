@@ -1318,8 +1318,7 @@ static int mt8188_apu_top_off(struct device *dev)
 		del_timer_sync(&apu_thermal_timer);
 #endif
 
-	/* john TODO: temp mark, need to modify common part */
-	// mt8188_apu_devfreq_cooling_stop();
+	mt8188_apu_devfreq_cooling_stop();
 
 	__apu_xpu2apusys_d4_slv_en(1);
 
