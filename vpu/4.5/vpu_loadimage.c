@@ -305,7 +305,7 @@ struct img_header {
 /*****************************************************************************
  *                             Global variables                              *
  *****************************************************************************/
-static char *g_vpu_image_name[VPU_NUMS_IMAGE_HEADER] = {
+static const char *g_vpu_image_name[VPU_NUMS_IMAGE_HEADER] = {
 	"cam_vpu1.img", "cam_vpu2.img", "cam_vpu3.img"};
 static char *part_name[] = {"cam_vpu1", "cam_vpu2", "cam_vpu3"};
 static int   part_size[] = {0x000C00000, 0x000F00000, 0x000F00000};
@@ -715,6 +715,9 @@ void *read_img(struct vpu_device *vpu_device)
 
 	// confirm that all firmwares exist before processing
 	for (i = 0; i < total_num; i++) {
+		// parse vpu firmware name from 'firmware-name' in dts
+		int ret = of_property_read_string_index(vpu_device->dev->of_node, "firmware-name", i, &g_vpu_image_name[i]);
+
 		len = request_firmware(&(vpu_drv->fw[i]),
 				       g_vpu_image_name[i], vpu_device->dev);
 		if (len < 0) {
