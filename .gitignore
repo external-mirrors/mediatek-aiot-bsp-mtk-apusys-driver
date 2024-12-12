@@ -1,0 +1,11 @@
+*.o
+*.o.cmd
+*.mod
+*.mod.cmd
+*.ko.cmd
+*.ko
+*.order
+*.order.cmd
+Module.symvers
+.Module.symvers.cmd
+*.mod.c
