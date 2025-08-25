@@ -12,7 +12,7 @@
 #include <linux/workqueue.h>
 
 #include "mtk_apu_rpmsg.h"
-#include "rpmsg_internal.h"
+#include "../drivers/rpmsg/rpmsg_internal.h"
 
 struct mtk_apu_rpmsg_rproc_subdev {
 	struct platform_device *pdev;

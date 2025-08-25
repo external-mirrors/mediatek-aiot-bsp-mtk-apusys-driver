@@ -27,9 +27,6 @@
 #include "mt8171_apupwr_prot.h"
 #include "apu_loadimage.h"
 
-#if !IS_ENABLED(CONFIG_MTK_APUSYS_KERNEL_LOAD_IMAGE)
-#define CONFIG_MTK_APUSYS_KERNEL_LOAD_IMAGE 0
-#endif
 #include "mt8171_apu_devfreq_cooling.h"
 
 #define LOCAL_DBG	(1)
@@ -314,7 +311,7 @@ static int init_opp_table(struct platform_device *pdev)
 	return ret;
 }
 
-#if !APUPW_DUMP_FROM_APMCU || CONFIG_MTK_APUSYS_KERNEL_LOAD_IMAGE
+#if !APUPW_DUMP_FROM_APMCU
 static uint32_t apusys_pwr_smc_call(struct device *dev, uint32_t smc_id,
 		uint32_t a2)
 {
@@ -895,18 +892,14 @@ static int mt8171_apu_top_pb(struct platform_device *pdev)
 		ret = mt8171_all_on(pdev, &apupw);
 		if (ret)
 			goto fail;
-#if IS_ENABLED(CONFIG_MTK_APUSYS_KERNEL_LOAD_IMAGE)
 		ret = apu_load_apusys_rv_img("mediatek,mt8171-apusys_rv");
 		if (ret)
 			goto fail;
-#endif
 	} else {
-#if IS_ENABLED(CONFIG_MTK_APUSYS_KERNEL_LOAD_IMAGE)
 		pr_info("%s, Kernel load flow-smc call RV_INIT\n", __func__);
 		apusys_pwr_smc_call(&pdev->dev,
 				MTK_APUSYS_KERNEL_OP_APUSYS_RV_INIT, 0);
 		apu_load_apusys_rv_img("mediatek,mt8171-apusys_rv");
-#endif
 
 #if ENABLE_SW_BUCK_CTL
 		if (of_property_read_u32(pdev->dev.of_node, "use-regulator-in-kernel", &use_regulator_in_kernel) == 0

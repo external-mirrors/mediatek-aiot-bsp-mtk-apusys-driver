@@ -29,10 +29,6 @@
 
 #include "apu_loadimage.h"
 
-#if !IS_ENABLED(CONFIG_MTK_APUSYS_KERNEL_LOAD_IMAGE)
-#define CONFIG_MTK_APUSYS_KERNEL_LOAD_IMAGE 0
-#endif
-
 #define LOCAL_DBG	(1)
 #define RPC_ALIVE_DBG	(0)
 /* Below reg_name has to 1-1 mapping DTS's name */
@@ -873,18 +869,14 @@ static int mt8189_apu_top_pb(struct platform_device *pdev)
 
 	if (apupw.env < MP) {
 		ret = mt8189_all_on(pdev, &apupw);
-#if IS_ENABLED(CONFIG_MTK_APUSYS_KERNEL_LOAD_IMAGE)
 		ret = apu_load_apusys_rv_img("mediatek,mt8189-apusys_rv");
 		if (ret)
 			goto fail;
-#endif
 	} else {
-#if IS_ENABLED(CONFIG_MTK_APUSYS_KERNEL_LOAD_IMAGE)
 		pr_info("%s, Kernel load flow-smc call RV_INIT\n", __func__);
 		apusys_pwr_smc_call(&pdev->dev,
 				MTK_APUSYS_KERNEL_OP_APUSYS_RV_INIT, 0);
 		apu_load_apusys_rv_img("mediatek,mt8189-apusys_rv");
-#endif
 
 #if ENABLE_SW_BUCK_CTL
 		/* prepare buck */

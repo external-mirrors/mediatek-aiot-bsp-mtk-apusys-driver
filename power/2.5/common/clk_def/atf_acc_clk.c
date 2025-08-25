@@ -10,6 +10,8 @@ static int mt6877_clk_en;
 static struct mutex mt6877_clk_lock;
 static unsigned long vcore_frq;
 
+#define MTK_SIP_APUPWR_CONTROL	(0)	//Eric+
+
 static void _dump_pll(struct apu_clk_gp *aclk)
 {
 	char buf[32];

@@ -176,13 +176,6 @@ static int apu_top_resume(struct device *dev)
 }
 #endif // CONFIG_PM_SLEEP
 
-#ifndef MT8171_PLAT_DATA
-const struct apupwr_plat_data mt8171_plat_data;
-#endif
-#ifndef MT8189_PLAT_DATA
-const struct apupwr_plat_data mt8189_plat_data;
-#endif
-
 static const struct of_device_id of_match_apu_top[] = {
 	{ .compatible = "mt8171,apu_top_3", .data = &mt8171_plat_data},
 	{ .compatible = "mt8189,apu_top_3", .data = &mt8189_plat_data},

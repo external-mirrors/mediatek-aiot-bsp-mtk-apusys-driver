@@ -6,7 +6,6 @@
 #ifndef APU_LOADIMAGE_H
 #define APU_LOADIMAGE_H
 
-#if IS_ENABLED(CONFIG_MTK_APUSYS_KERNEL_LOAD_IMAGE)
 #include <apu.h>
 
 #include <linux/firmware.h>
@@ -38,6 +37,5 @@
 int apu_load_apusys_rv_img(char *rv_compat);
 int apu_load_get_mem_info(struct mtk_apu *apu);
 int apu_load_check_sapu_datamem_size(void);
-#endif
 
 #endif /*APU_LOADIMAGE_H*/

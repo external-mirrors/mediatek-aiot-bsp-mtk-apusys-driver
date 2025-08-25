@@ -149,7 +149,7 @@ int apu_load_apusys_rv_img(char *rv_compat)
 	uint64_t sec_mem_addr_pa = 0, sec_mem_addr_va = 0;
 	uint64_t aee_coredump_mem_pa = 0, aee_coredump_mem_va = 0, aee_coredump_size = 0;
 	uint64_t img_align_size = 0, sec_mem_size = 0, sec_mem_total_size = 0;
-	static const char fw_name[16] = "apusys.img";
+	static const char fw_name[16] = "apusys.sig.img";
 	struct apusys_secure_info_t *sec_info_tmp = NULL;
 	uint32_t regdump_buf_sz  = 0, are_sram_size = 0;
 	uint32_t coredump_buf_sz = 0, xfile_buf_sz  = 0;

@@ -39,6 +39,7 @@ const struct of_device_id *mnoc_util_get_device_id(void)
 /* After APUSYS top power on */
 void infra2apu_sram_en(void)
 {
+#if 0
 	struct arm_smccc_res res;
 
 	LOG_DEBUG("+\n");
@@ -54,11 +55,13 @@ void infra2apu_sram_en(void)
 		0, 0, 0, 0, 0, 0, &res);
 
 	LOG_DEBUG("-\n");
+#endif
 }
 
 /* Before APUSYS top power off */
 void infra2apu_sram_dis(void)
 {
+#if 0
 	struct arm_smccc_res res;
 
 	LOG_DEBUG("+\n");
@@ -74,11 +77,13 @@ void infra2apu_sram_dis(void)
 		0, 0, 0, 0, 0, 0, &res);
 
 	LOG_DEBUG("-\n");
+#endif
 }
 
 /* Before APUSYS reset */
 void apu2infra_bus_protect_en(void)
 {
+#if 0
 	struct arm_smccc_res res;
 
 	LOG_DEBUG("+\n");
@@ -94,11 +99,13 @@ void apu2infra_bus_protect_en(void)
 		0, 0, 0, 0, 0, 0, &res);
 
 	LOG_DEBUG("-\n");
+#endif
 }
 
 /* After APUSYS reset */
 void apu2infra_bus_protect_dis(void)
 {
+#if 0
 	struct arm_smccc_res res;
 
 	LOG_DEBUG("+\n");
@@ -114,5 +121,6 @@ void apu2infra_bus_protect_dis(void)
 		0, 0, 0, 0, 0, 0, &res);
 
 	LOG_DEBUG("-\n");
+#endif
 }
 

@@ -281,7 +281,7 @@ static int apu_probe(struct platform_device *pdev)
 {
 	struct device *dev = &pdev->dev;
 	struct device_node *np = dev->of_node;
-#if !IS_ENABLED(CONFIG_MTK_APUSYS_KERNEL_LOAD_IMAGE)
+#if 0
 	struct device_node *apusys_sec_mem_node,
 		*apusys_aee_coredump_mem_node;
 #endif
@@ -358,7 +358,7 @@ static int apu_probe(struct platform_device *pdev)
 	apu->up_code_buf_sz = up_code_buf_sz;
 
 	if (apu->platdata->flags & F_PRELOAD_FIRMWARE) {
-#if IS_ENABLED(CONFIG_MTK_APUSYS_KERNEL_LOAD_IMAGE)
+#if 1
 		dev_info(dev, "apu_load_get_mem_info\n");
 		apu_load_get_mem_info(apu);
 #else
@@ -624,13 +624,6 @@ static int apu_remove(struct platform_device *pdev)
 
 	return 0;
 }
-
-#ifndef MT8171_APUSYS_RV_PLAT_DATA
-const struct mtk_apu_platdata mt8171_platdata;
-#endif
-#ifndef MT8189_APUSYS_RV_PLAT_DATA
-const struct mtk_apu_platdata mt8189_platdata;
-#endif
 
 static const struct of_device_id mtk_apu_of_match[] = {
 	{ .compatible = "mediatek,mt8171-apusys_rv", .data = &mt8171_platdata},
