@@ -346,6 +346,7 @@ register_rpmsg_fail:
 
 void apu_top_3_exit(void)
 {
+	apu_devfreq_exit();
 	aputop_unregister_rpmsg();
 	platform_driver_unregister(&apu_top_drv);
 }
