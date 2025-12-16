@@ -270,6 +270,10 @@ vpu_map_sg_to_iova_v2(
 	u64 bank = cfg->iova_bank;
 
 	domain = iommu_get_domain_for_dev(dev);
+	if (!domain) {
+		dev_info(dev, "%s: Failed to get IOMMU domain\n", __func__);
+		goto err;
+	}
 
 	vpu_mem_debug("%s: %s: len: %zx, given_iova: %llx (%s alloc)\n",
 		__func__, vd->name, len, (u64)given_iova,
@@ -491,6 +495,10 @@ static void vpu_unmap_iova_from_sg_v2(struct device *dev, struct vpu_iova *i)
 		__func__, vd->name, size, (u64)iova);
 
 	domain = iommu_get_domain_for_dev(dev);
+	if (!domain) {
+		dev_info(dev, "%s: Failed to get IOMMU domain\n", __func__);
+		return;
+	}
 	if (i->sgt.sgl) {
 		ret = iommu_unmap(domain, iova, size);
 		if (ret != size)

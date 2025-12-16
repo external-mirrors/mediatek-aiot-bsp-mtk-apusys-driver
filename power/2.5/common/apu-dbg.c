@@ -77,7 +77,9 @@ static struct apu_dev *_apupw_valid_leaf_df(enum DVFS_USER usr)
 	struct apu_dev *ad = apu_find_device(usr);
 	struct apu_gov_data *gov_data;
 
-	if (IS_ERR_OR_NULL(ad) || IS_ERR_OR_NULL(ad->df))
+	if (IS_ERR_OR_NULL(ad))
+		return NULL;
+	if (IS_ERR_OR_NULL(ad->df))
 		return NULL;
 
 	gov_data = (struct apu_gov_data *)ad->df->data;

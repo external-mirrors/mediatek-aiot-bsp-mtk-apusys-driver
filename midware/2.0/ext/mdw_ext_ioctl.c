@@ -26,8 +26,10 @@ long mdw_ext_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 	usize = _IOC_SIZE(cmd);
 	/* check kzalloc return */
 	kdata = kzalloc(usize, GFP_KERNEL);
-	if (unlikely(ZERO_OR_NULL_PTR(kdata)))
-		return -ENOMEM;
+	if (unlikely(ZERO_OR_NULL_PTR(kdata))) {
+		ret = -ENOMEM;
+		goto out;
+	}
 	/* copy from user data */
 	if (cmd & IOC_IN) {
 		if (copy_from_user(kdata, (void __user *)arg, usize)) {

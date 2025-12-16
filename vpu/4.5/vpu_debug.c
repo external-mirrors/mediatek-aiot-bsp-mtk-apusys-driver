@@ -880,7 +880,8 @@ DEFINE_SIMPLE_ATTRIBUTE(vpu_debug_jtag_fops, vpu_debug_jtag_get,
 			__func__, (vd) ? (vd->id) : 0, ret); \
 		goto out; \
 	} \
-	vpu_d##name->d_inode->i_private = vd; \
+	if (vpu_d##name && vpu_d##name->d_inode) \
+		vpu_d##name->d_inode->i_private = vd; \
 }
 
 #endif

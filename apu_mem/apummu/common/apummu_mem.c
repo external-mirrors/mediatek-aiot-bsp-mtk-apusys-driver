@@ -713,7 +713,7 @@ out:
 int apummu_alloc_general_SLB(void *drvinfo)
 {
 	struct apummu_dev_info *adv = NULL;
-	uint64_t ret_addr, ret_size;
+	uint64_t ret_addr = 0, ret_size = 0;
 	uint32_t size = 0;
 	int ret = 0;
 
