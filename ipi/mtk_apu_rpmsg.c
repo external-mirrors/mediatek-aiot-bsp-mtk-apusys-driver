@@ -101,8 +101,6 @@ __mtk_create_ept(struct mtk_apu_rpmsg_rproc_subdev *mtk_subdev,
 	mept->mtk_subdev = mtk_subdev;
 
 	ept = &mept->ept;
-	kref_init(&ept->refcount);
-
 	ept->rpdev = rpdev;
 	ept->cb = cb;
 	ept->priv = priv;
@@ -114,10 +112,11 @@ __mtk_create_ept(struct mtk_apu_rpmsg_rproc_subdev *mtk_subdev,
 					     mept);
 	if (ret) {
 		dev_info(&pdev->dev, "IPI register failed, id = %d", id);
-		kref_put(&ept->refcount, __mtk_ept_release);
+		kfree(mept);
 		return NULL;
 	}
 
+	kref_init(&ept->refcount);
 	return ept;
 }
 

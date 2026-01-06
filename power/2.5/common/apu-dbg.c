@@ -66,7 +66,9 @@ static struct apu_dev *_apupw_valid_df(enum DVFS_USER usr)
 {
 	struct apu_dev *ad = apu_find_device(usr);
 
-	if (IS_ERR_OR_NULL(ad) || IS_ERR_OR_NULL(ad->df))
+	if (IS_ERR_OR_NULL(ad))
+		return NULL;
+	if (IS_ERR_OR_NULL(ad->df))
 		return NULL;
 
 	return ad;
@@ -92,7 +94,9 @@ static struct apu_dev *_apupw_valid_parent_df(enum DVFS_USER usr)
 	struct apu_dev *ad = apu_find_device(usr);
 	struct apu_gov_data *gov_data;
 
-	if (IS_ERR_OR_NULL(ad) || IS_ERR_OR_NULL(ad->df))
+	if (IS_ERR_OR_NULL(ad))
+		return NULL;
+	if (IS_ERR_OR_NULL(ad->df))
 		return NULL;
 
 	gov_data = (struct apu_gov_data *)ad->df->data;
@@ -561,7 +565,7 @@ static int apupw_dbg_dump_table(struct seq_file *s)
 
 	for (usr = MDLA; usr < APUSYS_POWER_USER_NUM; usr++) {
 		ad = _apupw_valid_parent_df(usr);
-		if (IS_ERR_OR_NULL(ad))
+		if (!ad || IS_ERR(ad))
 			continue;
 
 		memset(info, 0, sizeof(info));
@@ -680,7 +684,7 @@ static int apupw_dbg_set_parameter(u8 param, int argc, int *args)
 	case POWER_HAL_CTL:
 	case POWER_PARAM_SET_POWER_HAL_OPP:
 		ad = _apupw_valid_df(_apupw_dbg_id2user(args[0]));
-		if (IS_ERR_OR_NULL(ad)) {
+		if (!ad || IS_ERR(ad)) {
 			ret = PTR_ERR(ad);
 			goto out;
 		}

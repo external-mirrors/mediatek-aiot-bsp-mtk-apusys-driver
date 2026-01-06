@@ -124,9 +124,13 @@ enum DVFS_USER apu_dev_user(const char *name)
  */
 int apu_add_devfreq(struct apu_dev *ad)
 {
+	if (!ad) {
+		pr_info("%s: ad is NULL.\n", __func__);
+		return -EINVAL;
+	}
 
-	if (!ad || ad->user < 0 || ad->user > APUSYS_POWER_USER_NUM) {
-		apower_err(ad->dev, "%s: Invalid parameters.\n", __func__);
+	if (ad->user < 0 || ad->user > APUSYS_POWER_USER_NUM) {
+		apower_err(ad->dev, "%s: Invalid user %d.\n", __func__, ad->user);
 		return -EINVAL;
 	}
 

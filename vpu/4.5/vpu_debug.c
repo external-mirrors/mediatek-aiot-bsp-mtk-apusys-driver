@@ -1052,7 +1052,7 @@ int vpu_init_debug(void)
 #if IS_ENABLED(CONFIG_MTK_APUSYS_VPU_DEBUG)
 	droot = debugfs_create_dir("vpu", NULL);
 
-	if (IS_ERR_OR_NULL(droot)) {
+	if (!droot || IS_ERR(droot)) {
 		ret = PTR_ERR(droot);
 		pr_info("%s: failed to create debugfs node: %d\n",
 			__func__, ret);

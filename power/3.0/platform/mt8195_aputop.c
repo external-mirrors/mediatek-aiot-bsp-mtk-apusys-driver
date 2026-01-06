@@ -1011,9 +1011,6 @@ static int mt8195_apu_top_pb(struct platform_device *pdev)
 	if (vmdla_reg_id) {
 		regulator_set_voltage(vmdla_reg_id, VMDLA_DEF_VOLT,
 							VMDLA_DEF_VOLT);
-		LOG_DBG("%s vmdla:%d (en:%d)\n", __func__,
-				regulator_get_voltage(vapu_reg_id),
-				regulator_is_enabled(vapu_reg_id));
 	}
 #if APU_POWER_INIT
 	ENABLE_CLK(clk_top_dsp_sel);

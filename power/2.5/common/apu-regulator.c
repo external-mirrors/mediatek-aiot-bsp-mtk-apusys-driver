@@ -204,12 +204,14 @@ static int regulator_apu_get_voltage(struct apu_regulator_gp *rgul_gp)
 {
 	int cur_volt;
 
-	mutex_lock(&rgul_gp->rgul->reg_lock);
-	if (rgul_gp->rgul)
+	if (rgul_gp->rgul) {
+		mutex_lock(&rgul_gp->rgul->reg_lock);
 		cur_volt = regulator_get_voltage(rgul_gp->rgul->vdd);
-	else
+		mutex_unlock(&rgul_gp->rgul->reg_lock);
+	}
+	else {
 		cur_volt = -EINVAL;
-	mutex_unlock(&rgul_gp->rgul->reg_lock);
+	}
 
 	return cur_volt;
 }
@@ -364,8 +366,11 @@ static int regulator_apu_enable(struct apu_regulator_gp *rgul_gp)
 	}
 
 	/* let regulator to be floor or default voltage */
-	n_volt = dst->floor_volt ? dst->floor_volt : dst->def_volt;
-	ret = regulator_apu_set_voltage(rgul_gp, n_volt, n_volt);
+	if (dst) {
+		n_volt = dst->floor_volt ? dst->floor_volt : dst->def_volt;
+		if (rgul_gp->rgul)
+			ret = regulator_apu_set_voltage(rgul_gp, n_volt, n_volt);
+	}
 out:
 	apu_get_power_info_np6(0);
 	return ret;
