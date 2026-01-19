@@ -102,7 +102,7 @@ unlock:
 static int aputop_rpmsg_callback(struct rpmsg_device *rpdev, void *data,
 		int len, void *priv, u32 src)
 {
-	int ret = 0;
+	int ret = 0, ret1 = 0;
 
 	if (IS_ERR_OR_NULL(top_rpmsg) || !top_rpmsg->initialized) {
 		pr_info("%s: failed to send msg to remote side\n", __func__);
@@ -119,9 +119,9 @@ static int aputop_rpmsg_callback(struct rpmsg_device *rpdev, void *data,
 out:
 	complete(&top_rpmsg->comp);
 	/* power off */
-	ret = rpmsg_sendto(top_rpmsg->ept, NULL, 0, 1);
-	if (ret && ret != -EOPNOTSUPP)
-		pr_info("%s: rpmsg_sendto(power off) fail(%d)\n", __func__, ret);
+	ret1 = rpmsg_sendto(top_rpmsg->ept, NULL, 0, 1);
+	if (ret1 && ret1 != -EOPNOTSUPP)
+		pr_info("%s: rpmsg_sendto(power off) fail(%d)\n", __func__, ret1);
 
 	return ret;
 }
