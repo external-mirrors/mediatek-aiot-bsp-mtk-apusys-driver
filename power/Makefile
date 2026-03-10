@@ -6,6 +6,7 @@ EXTRA_CFLAGS += -I$(top)/debug/
 # for mtk_sip_svc.h
 EXTRA_CFLAGS += -I$(kernel_top)/include/linux/soc/mediatek/
 EXTRA_CFLAGS += -I$(kernel_top)/drivers/devfreq/
+EXTRA_CFLAGS += -DCONFIG_MTK_APUSYS_APPEND_IOMMU_PAGE_TBL=1
 
 # apusys power driver v2.5
 EXTRA_CFLAGS += -I$(top)/include/
