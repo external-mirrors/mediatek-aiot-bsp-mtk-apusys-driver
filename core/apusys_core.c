@@ -15,7 +15,7 @@
 #include "apusys_core.h"
 
 /* define */
-#define APUSYS_DEV_NAME "apusys"
+#define APUSYS_DEV_NAME "apusys-np8"
 
 
 /* global variable */
@@ -42,7 +42,7 @@ static int __init apusys_init(void)
 
 	/* init apusys_dev */
 	create_dbg_root();
-	apu_power_top_on();
+	apu_power_top_on_np8();
 
 	/* call init func */
 	for (i = 0; i < func_num; i++) {
@@ -62,7 +62,7 @@ static int __init apusys_init(void)
 		}
 	}
 
-	apu_power_top_off();
+	apu_power_top_off_np8();
 
 	return ret;
 }

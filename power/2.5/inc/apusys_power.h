@@ -18,27 +18,27 @@ struct apu_dev_power_data {
 /******************************************************
  * for apusys power platform device API
  ******************************************************/
-extern int apu_power_device_register(enum DVFS_USER, struct platform_device *pdev);
-extern void apu_power_device_unregister(enum DVFS_USER);
-extern int apu_device_power_on(enum DVFS_USER);
-extern int apu_device_power_off(enum DVFS_USER);
-extern int apu_device_power_suspend(enum DVFS_USER user, int suspend);
-extern void apu_device_set_opp(enum DVFS_USER user, uint8_t opp);
-extern uint64_t apu_get_power_info(int force);
-extern bool apu_get_power_on_status(enum DVFS_USER user);
-extern int apu_power_callback_device_register(enum POWER_CALLBACK_USER user,
+extern int apu_power_device_register_np8(enum DVFS_USER, struct platform_device *pdev);
+extern void apu_power_device_unregister_np8(enum DVFS_USER);
+extern int apu_device_power_on_np8(enum DVFS_USER);
+extern int apu_device_power_off_np8(enum DVFS_USER);
+extern int apu_device_power_suspend_np8(enum DVFS_USER user, int suspend);
+extern void apu_device_set_opp_np8(enum DVFS_USER user, uint8_t opp);
+extern uint64_t apu_get_power_info_np8(int force);
+extern bool apu_get_power_on_status_np8(enum DVFS_USER user);
+extern int apu_power_callback_device_register_np8(enum POWER_CALLBACK_USER user,
 					void (*power_on_callback)(void *para),
 					void (*power_off_callback)(void *para));
-extern void apu_power_callback_device_unregister(enum POWER_CALLBACK_USER user);
-extern uint8_t apusys_boost_value_to_opp
+extern void apu_power_callback_device_unregister_np8(enum POWER_CALLBACK_USER user);
+extern uint8_t apusys_boost_value_to_opp_np8
 				(enum DVFS_USER user, uint8_t boost_value);
-extern ulong apusys_opp_to_freq(enum DVFS_USER user, uint8_t opp);
+extern ulong apusys_opp_to_freq_np8(enum DVFS_USER user, uint8_t opp);
 extern int apusys_freq_to_opp(enum DVFS_USER buck_domain,
 							uint32_t freq);
-extern int8_t apusys_get_ceiling_opp(enum DVFS_USER user);
-extern int8_t apusys_get_opp(enum DVFS_USER user);
-extern bool apusys_power_check(void);
-extern void apu_qos_set_vcore(int target_volt);
+extern int8_t apusys_get_ceiling_opp_np8(enum DVFS_USER user);
+extern int8_t apusys_get_opp_np8(enum DVFS_USER user);
+extern bool apusys_power_check_np8(void);
+extern void apu_qos_set_vcore_np8(int target_volt);
 extern int apu_power_cb_register(enum POWER_CALLBACK_USER user,
 					void (*power_on_callback)(void *para),
 					void (*power_off_callback)(void *para));

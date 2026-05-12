@@ -55,12 +55,12 @@ static void vpu_pwr_param(struct vpu_device *vd, uint8_t boost)
 	if (boost == VPU_PWR_NO_BOOST)
 		return;
 
-	opp = apusys_boost_value_to_opp(adu(vd->id), boost);
+	opp = apusys_boost_value_to_opp_np8(adu(vd->id), boost);
 
 	vpu_pwr_debug("%s: vpu%d: boost: %d, opp: %d\n",
 		__func__, vd->id, boost, opp);
 
-	apu_device_set_opp(adu(vd->id), opp);
+	apu_device_set_opp_np8(adu(vd->id), opp);
 	atomic_set(&vd->pw_boost, boost);
 }
 
@@ -93,7 +93,7 @@ int vpu_pwr_get_locked(struct vpu_device *vd, uint8_t boost)
 	if (vd->state == VS_DOWN) {
 		vpu_pwr_debug("%s: vpu%d: apu_device_power_on\n",
 			__func__, vd->id);
-		ret = apu_device_power_on(adu(vd->id));
+		ret = apu_device_power_on_np8(adu(vd->id));
 		if (ret) {
 			vpu_pwr_debug("%s: vpu%d: apu_device_power_on: failed: %d\n",
 				__func__, vd->id, ret);
@@ -258,12 +258,12 @@ static void vpu_pwr_off_locked(struct vpu_device *vd, int suspend)
 	if (sops->xos_wait_idle && sops->xos_wait_idle(vd))
 		pr_info("%s: vpu%d: not in idle state\n", __func__, vd->id);
 
-	vpu_pwr_debug("%s: vpu%d: apu_device_power_suspend(%d, %d)\n",
+	vpu_pwr_debug("%s: vpu%d: apu_device_power_suspend_np8(%d, %d)\n",
 		__func__, vd->id, adu_id, suspend);
 
-	ret = apu_device_power_suspend(adu_id, suspend);
+	ret = apu_device_power_suspend_np8(adu_id, suspend);
 	if (ret)
-		vpu_pwr_debug("%s: vpu%d: apu_device_power_suspend(%d, %d): failed: %d\n",
+		vpu_pwr_debug("%s: vpu%d: apu_device_power_suspend_np8(%d, %d): failed: %d\n",
 			__func__, vd->id, adu_id, suspend, ret);
 
 	vd->state = VS_DOWN;
@@ -330,7 +330,7 @@ int vpu_init_dev_pwr(struct platform_device *pdev, struct vpu_device *vd)
 	/* initialize APU power management data, and register to APU power */
 	vd->pd.dev_type = adu(vd->id);
 	vd->pd.dev_core = vd->id;
-	ret = apu_power_device_register(adu(vd->id), pdev);
+	ret = apu_power_device_register_np8(adu(vd->id), pdev);
 
 	if (ret)
 		dev_info(&pdev->dev, "apu_power_device_register: %d\n",
@@ -358,6 +358,6 @@ void vpu_exit_dev_pwr(struct platform_device *pdev, struct vpu_device *vd)
 	}
 
 	vpu_pwr_wake_exit(vd);
-	apu_power_device_unregister(adu(vd->id));
+	apu_power_device_unregister_np8(adu(vd->id));
 }
 

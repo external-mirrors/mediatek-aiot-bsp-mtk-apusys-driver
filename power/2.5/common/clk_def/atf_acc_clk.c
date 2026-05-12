@@ -160,7 +160,7 @@ static int mt6877_clk_set_rate(struct apu_clk_gp *aclk, unsigned long rate)
 	}
 out:
 	mutex_unlock(&mt6877_clk_lock);
-	apu_get_power_info(0);
+	apu_get_power_info_np8(0);
 	return res.a0;
 }
 
@@ -219,7 +219,7 @@ static int mt6877_clk_enable(struct apu_clk_gp *aclk)
 	}
 out:
 	mutex_unlock(&aclk->clk_lock);
-	apu_get_power_info(0);
+	apu_get_power_info_np8(0);
 	return ret;
 }
 
@@ -280,7 +280,7 @@ static void mt6877_clk_disable(struct apu_clk_gp *aclk)
 	}
 out:
 	mutex_unlock(&aclk->clk_lock);
-	apu_get_power_info(0);
+	apu_get_power_info_np8(0);
 }
 
 static int mt6877_clk_acc_init(struct apu_clk_gp *aclk)

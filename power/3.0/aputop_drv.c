@@ -375,7 +375,7 @@ void apu_top_3_off(void)
 		pr_info("[%s][%d] this_pdev is NULL!\n", __func__, __LINE__);
 }
 
-uint32_t apu_boot_host(void)
+uint32_t apu_boot_host_np8(void)
 {
 	struct aputop_func_param aputop;
 	int ret = 0;
@@ -392,4 +392,4 @@ uint32_t apu_boot_host(void)
 
 	return ret;
 }
-EXPORT_SYMBOL(apu_boot_host);
+EXPORT_SYMBOL(apu_boot_host_np8);

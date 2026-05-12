@@ -387,7 +387,7 @@ static int clk_apu_set_rate(struct apu_clk_gp *aclk, unsigned long rate)
 		aclk_err(aclk->dev,
 			 "[%s] has no pll/sys_mux to set %luMhz\n",
 			 __func__, TOMHZ(rate));
-	apu_get_power_info(0);
+	apu_get_power_info_np8(0);
 	return ret;
 }
 
@@ -475,7 +475,7 @@ static int clk_apu_enable(struct apu_clk_gp *aclk)
 	}
 
 out:
-	apu_get_power_info(0);
+	apu_get_power_info_np8(0);
 	return ret;
 }
 
@@ -529,7 +529,7 @@ static void clk_apu_disable(struct apu_clk_gp *aclk)
 	}
 
 out:
-	apu_get_power_info(0);
+	apu_get_power_info_np8(0);
 }
 
 static int clk_apu_prepare(struct apu_clk_gp *aclk)

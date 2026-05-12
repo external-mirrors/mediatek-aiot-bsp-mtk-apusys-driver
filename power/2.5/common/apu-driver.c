@@ -23,7 +23,7 @@
 static struct mutex apucb_lock;
 static int apucb_user_cnt;
 
-int apu_device_power_suspend(enum DVFS_USER user, int is_suspend)
+int apu_device_power_suspend_np8(enum DVFS_USER user, int is_suspend)
 {
 	int ret = 0;
 	struct apu_dev *ad = NULL;
@@ -50,7 +50,7 @@ int apu_device_power_suspend(enum DVFS_USER user, int is_suspend)
 	if (user != APUCB || (user == APUCB && apucb_user_cnt == 0))
 		ret = pm_runtime_put_sync(ad->dev);
 
-	apu_get_power_info(0);
+	apu_get_power_info_np8(0);
 
 	if (ret)
 		apower_err(ad->dev, "[%s] suspend fail, ret %d\n", __func__, ret);
@@ -62,9 +62,9 @@ out:
 		__func__, apu_dev_string(ori_usr));
 	return ret;
 }
-EXPORT_SYMBOL(apu_device_power_suspend);
+EXPORT_SYMBOL(apu_device_power_suspend_np8);
 
-int apu_device_power_on(enum DVFS_USER user)
+int apu_device_power_on_np8(enum DVFS_USER user)
 {
 	int ret = 0;
 	struct apu_dev *ad = NULL;
@@ -91,7 +91,7 @@ int apu_device_power_on(enum DVFS_USER user)
 	if (user != APUCB || (user == APUCB && apucb_user_cnt == 1))
 		ret = pm_runtime_get_sync(ad->dev);
 
-	apu_get_power_info(0);
+	apu_get_power_info_np8(0);
 
 	/* Ignore suppliers with disabled runtime PM. */
 	if (ret < 0 && ret != -EACCES) {
@@ -110,15 +110,15 @@ int apu_device_power_on(enum DVFS_USER user)
 out:
 	return ret;
 }
-EXPORT_SYMBOL(apu_device_power_on);
+EXPORT_SYMBOL(apu_device_power_on_np8);
 
-int apu_device_power_off(enum DVFS_USER user)
+int apu_device_power_off_np8(enum DVFS_USER user)
 {
-	return apu_device_power_suspend(user, 0);
+	return apu_device_power_suspend_np8(user, 0);
 }
-EXPORT_SYMBOL(apu_device_power_off);
+EXPORT_SYMBOL(apu_device_power_off_np8);
 
-void apu_device_set_opp(enum DVFS_USER user, uint8_t opp)
+void apu_device_set_opp_np8(enum DVFS_USER user, uint8_t opp)
 {
 	struct apu_dev *ad;
 	int freq, n_freq;
@@ -159,10 +159,10 @@ void apu_device_set_opp(enum DVFS_USER user, uint8_t opp)
 	list_sort(NULL, &pgov_data->head, apu_cmp);
 	mutex_unlock(&ad->df->lock);
 }
-EXPORT_SYMBOL(apu_device_set_opp);
+EXPORT_SYMBOL(apu_device_set_opp_np8);
 
 
-uint64_t apu_get_power_info(int force)
+uint64_t apu_get_power_info_np8(int force)
 {
 	if (!force)
 		queue_delayed_work(pm_wq, &pw_info_work, msecs_to_jiffies(1));
@@ -170,9 +170,9 @@ uint64_t apu_get_power_info(int force)
 		apupw_dbg_power_info(NULL);
 	return 0;
 }
-EXPORT_SYMBOL(apu_get_power_info);
+EXPORT_SYMBOL(apu_get_power_info_np8);
 
-uint8_t apusys_boost_value_to_opp(enum DVFS_USER user, uint8_t boost)
+uint8_t apusys_boost_value_to_opp_np8(enum DVFS_USER user, uint8_t boost)
 {
 	struct apu_dev *ad;
 
@@ -182,9 +182,9 @@ uint8_t apusys_boost_value_to_opp(enum DVFS_USER user, uint8_t boost)
 
 	return (uint8_t)apu_boost2opp(ad, boost);
 }
-EXPORT_SYMBOL(apusys_boost_value_to_opp);
+EXPORT_SYMBOL(apusys_boost_value_to_opp_np8);
 
-ulong apusys_opp_to_freq(enum DVFS_USER user, uint8_t opp)
+ulong apusys_opp_to_freq_np8(enum DVFS_USER user, uint8_t opp)
 {
 	struct apu_dev *ad;
 
@@ -194,9 +194,9 @@ ulong apusys_opp_to_freq(enum DVFS_USER user, uint8_t opp)
 
 	return apu_opp2freq(ad, opp);
 }
-EXPORT_SYMBOL(apusys_opp_to_freq);
+EXPORT_SYMBOL(apusys_opp_to_freq_np8);
 
-int8_t apusys_get_ceiling_opp(enum DVFS_USER user)
+int8_t apusys_get_ceiling_opp_np8(enum DVFS_USER user)
 {
 	struct apu_dev *ad;
 	ulong rate = 0;
@@ -209,9 +209,9 @@ int8_t apusys_get_ceiling_opp(enum DVFS_USER user)
 
 	return apu_freq2opp(ad, rate);
 }
-EXPORT_SYMBOL(apusys_get_ceiling_opp);
+EXPORT_SYMBOL(apusys_get_ceiling_opp_np8);
 
-bool apu_get_power_on_status(enum DVFS_USER user)
+bool apu_get_power_on_status_np8(enum DVFS_USER user)
 {
 	struct apu_dev *ad;
 
@@ -224,9 +224,9 @@ bool apu_get_power_on_status(enum DVFS_USER user)
 
 	return !pm_runtime_status_suspended(ad->dev);
 }
-EXPORT_SYMBOL(apu_get_power_on_status);
+EXPORT_SYMBOL(apu_get_power_on_status_np8);
 
-int8_t apusys_get_opp(enum DVFS_USER user)
+int8_t apusys_get_opp_np8(enum DVFS_USER user)
 {
 	struct apu_dev *ad;
 	int freq = 0;
@@ -238,15 +238,15 @@ int8_t apusys_get_opp(enum DVFS_USER user)
 	freq = ad->aclk->ops->get_rate(ad->aclk);
 	return apu_freq2opp(ad, freq);
 }
-EXPORT_SYMBOL(apusys_get_opp);
+EXPORT_SYMBOL(apusys_get_opp_np8);
 
-void apu_power_reg_dump(void)
+void apu_power_reg_dump_np8(void)
 {
 	//TODO
 }
-EXPORT_SYMBOL(apu_power_reg_dump);
+EXPORT_SYMBOL(apu_power_reg_dump_np8);
 
-bool apusys_power_check(void)
+bool apusys_power_check_np8(void)
 {
 /* TODO
  *	char *pwr_ptr;
@@ -265,9 +265,9 @@ bool apusys_power_check(void)
  */
 	return true;
 }
-EXPORT_SYMBOL(apusys_power_check);
+EXPORT_SYMBOL(apusys_power_check_np8);
 
-void apu_qos_set_vcore(int opp)
+void apu_qos_set_vcore_np8(int opp)
 {
 	struct apu_dev *ad;
 	struct apu_gov_data *pgov_data;
@@ -301,34 +301,34 @@ void apu_qos_set_vcore(int opp)
 	update_devfreq(ad->df);
 	mutex_unlock(&ad->df->lock);
 }
-EXPORT_SYMBOL(apu_qos_set_vcore);
+EXPORT_SYMBOL(apu_qos_set_vcore_np8);
 
 
-int apu_power_device_register(enum DVFS_USER user, struct platform_device *pdev)
+int apu_power_device_register_np8(enum DVFS_USER user, struct platform_device *pdev)
 {
 	return 0;
 }
-EXPORT_SYMBOL(apu_power_device_register);
+EXPORT_SYMBOL(apu_power_device_register_np8);
 
-void apu_power_device_unregister(enum DVFS_USER user)
+void apu_power_device_unregister_np8(enum DVFS_USER user)
 {
 	pr_debug("[%s] user %d\n", __func__, user);
 }
-EXPORT_SYMBOL(apu_power_device_unregister);
+EXPORT_SYMBOL(apu_power_device_unregister_np8);
 
-int apu_power_callback_device_register(enum POWER_CALLBACK_USER user,
+int apu_power_callback_device_register_np8(enum POWER_CALLBACK_USER user,
 				       void (*power_on_callback)(void *para),
 				       void (*power_off_callback)(void *para))
 {
 	return apu_power_cb_register(user, power_on_callback, power_off_callback);
 }
-EXPORT_SYMBOL(apu_power_callback_device_register);
+EXPORT_SYMBOL(apu_power_callback_device_register_np8);
 
-void apu_power_callback_device_unregister(enum POWER_CALLBACK_USER user)
+void apu_power_callback_device_unregister_np8(enum POWER_CALLBACK_USER user)
 {
 	return apu_power_cb_unregister(user);
 }
-EXPORT_SYMBOL(apu_power_callback_device_unregister);
+EXPORT_SYMBOL(apu_power_callback_device_unregister_np8);
 
 static int apusys_power_probe(struct platform_device *pdev)
 {

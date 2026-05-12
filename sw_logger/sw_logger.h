@@ -48,7 +48,7 @@ enum {
 
 /* #define SW_LOGGER_DEBUG */
 
-int sw_logger_config_init(struct mtk_apu *apu);
+int sw_logger_config_init_np8(struct mtk_apu *apu);
 int sw_logger_ipi_init(struct mtk_apu *apu);
 void sw_logger_ipi_remove(struct mtk_apu *apu);
 

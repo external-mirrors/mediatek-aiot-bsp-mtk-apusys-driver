@@ -143,7 +143,7 @@ int apupwr_init_tags(struct apusys_core_info *info)
 	if (ret)
 		pr_info("%s: unable to register\n", __func__);
 
-	apupw_tag = apupw_get_tag();
+	apupw_tag = apupw_get_tag_np8();
 	return ret;
 }
 

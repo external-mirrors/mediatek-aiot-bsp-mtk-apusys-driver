@@ -243,7 +243,7 @@ void apu_qos_off(void)
 #endif
 #if APU_QOS_IPUIF_ADJUST
 	apu_bw_vcore_opp = nr_apu_vcore_opp - 1;
-	apu_qos_set_vcore(apu_bw_vcore_opp);
+	apu_qos_set_vcore_np8(apu_bw_vcore_opp);
 #endif
 	notify_sspm_apusys_off();
 
@@ -487,13 +487,13 @@ static void qos_work_func(struct work_struct *work)
 	if (new_apu_vcore_opp != apu_bw_vcore_opp &&
 		apu_qos_boost_flag == false) {
 		apu_bw_vcore_opp = new_apu_vcore_opp;
-		apu_qos_set_vcore(apu_bw_vcore_opp);
+		apu_qos_set_vcore_np8(apu_bw_vcore_opp);
 	}
 	mutex_unlock(&apu_qos_boost_mtx);
 #else
 	if (new_apu_vcore_opp != apu_bw_vcore_opp) {
 		apu_bw_vcore_opp = new_apu_vcore_opp;
-		apu_qos_set_vcore(apu_bw_vcore_opp);
+		apu_qos_set_vcore_np8(apu_bw_vcore_opp);
 	}
 #endif /* MNOC_QOS_BOOST_ENABLE */
 #endif /* APU_QOS_IPUIF_ADJUST */
@@ -887,7 +887,7 @@ int apu_cmd_qos_end(uint64_t cmd_id, uint64_t sub_cmd_id,
 	mutex_lock(&apu_qos_boost_mtx);
 	if (apu_qos_boost_flag == false) {
 		apu_bw_vcore_opp = nr_apu_vcore_opp - 1;
-		apu_qos_set_vcore(apu_bw_vcore_opp);
+		apu_qos_set_vcore_np8(apu_bw_vcore_opp);
 	}
 	mutex_unlock(&apu_qos_boost_mtx);
 #endif
@@ -923,7 +923,7 @@ void apu_qos_boost_start(void)
 			   Mbps_to_icc(apu_vcore_bw_opp_tab[apu_bw_vcore_opp]));
 		cpu_latency_qos_update_request(&apu_qos_cpu_dma_req, 2);
 #if APU_QOS_IPUIF_ADJUST
-		apu_qos_set_vcore(apu_bw_vcore_opp);
+		apu_qos_set_vcore_np8(apu_bw_vcore_opp);
 #endif
 	}
 #endif
@@ -942,7 +942,7 @@ void apu_qos_boost_end(void)
 		apu_bw_vcore_opp = nr_apu_vcore_opp - 1;
 
 #if APU_QOS_IPUIF_ADJUST
-		apu_qos_set_vcore(apu_bw_vcore_opp);
+		apu_qos_set_vcore_np8(apu_bw_vcore_opp);
 #endif
 		icc_set_bw(counter->emi_icc_path, 0, 0);
 		cpu_latency_qos_update_request(&apu_qos_cpu_dma_req,

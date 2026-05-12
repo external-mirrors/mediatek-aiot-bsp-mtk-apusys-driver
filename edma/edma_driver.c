@@ -309,7 +309,7 @@ static int edma_setup_resource(struct platform_device *pdev,
 			return -EPROBE_DEFER;
 		}
 	}
-	apu_power_device_register(EDMA, pdev);
+	apu_power_device_register_np8(EDMA, pdev);
 
 	return 0;
 }
@@ -386,7 +386,7 @@ static int edma_remove(struct platform_device *pdev)
 
 	wakeup_source_unregister(edma_device->ws);
 
-	apu_power_device_unregister(EDMA);
+	apu_power_device_unregister_np8(EDMA);
 #ifdef _EDMA_DEV
 	edma_unreg_chardev(edma_device);
 #endif
@@ -425,7 +425,7 @@ int edma_init(struct apusys_core_info *info)
 
 	edma_rv_setup(info);
 
-	if (!apusys_power_check()) {
+	if (!apusys_power_check_np8()) {
 		pr_info("%s: edma is disabled by apusys\n", __func__);
 		return -ENODEV;
 	}

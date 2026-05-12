@@ -44,7 +44,7 @@
 #include "reviser_export.h"
 
 /* define */
-#define APUSYS_DRV_NAME "apusys_drv_reviser"
+#define APUSYS_DRV_NAME "apusys_drv_reviser-np8"
 #define APUSYS_DEV_NAME "apusys_reviser"
 
 /* global variable */
@@ -118,7 +118,7 @@ out:
 }
 
 
-int reviser_set_init_info(struct mtk_apu *apu)
+int reviser_set_init_info_np8(struct mtk_apu *apu)
 {
 	struct reviser_dev_info *rdv;
 	struct reviser_init_info *rv_info;
@@ -150,7 +150,7 @@ int reviser_set_init_info(struct mtk_apu *apu)
 
 	return 0;
 }
-EXPORT_SYMBOL(reviser_set_init_info);
+EXPORT_SYMBOL(reviser_set_init_info_np8);
 
 static void reviser_power_on_cb(void *para)
 {
@@ -544,7 +544,7 @@ static int reviser_probe(struct platform_device *pdev)
 			goto free_map;
 		}
 
-		ret = apu_power_callback_device_register(REVISOR,
+		ret = apu_power_callback_device_register_np8(REVISOR,
 				reviser_power_on_cb, reviser_power_off_cb);
 		if (ret) {
 			LOG_ERR("apu_power_callback_device_register return error(%d)\n",
@@ -553,7 +553,7 @@ static int reviser_probe(struct platform_device *pdev)
 			goto free_dbg;
 		}
 
-		apu_power_device_register(REVISER, pdev);
+		apu_power_device_register_np8(REVISER, pdev);
 	}
 
 
@@ -600,8 +600,8 @@ static int reviser_remove(struct platform_device *pdev)
 	DEBUG_TAG;
 
 	if (rdv->plat.fix_dram) {
-		apu_power_device_unregister(REVISER);
-		apu_power_callback_device_unregister(REVISOR);
+		apu_power_device_unregister_np8(REVISER);
+		apu_power_callback_device_unregister_np8(REVISOR);
 	}
 	reviser_table_uninit(rdv);
 	reviser_dbg_destroy(rdv);

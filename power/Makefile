@@ -60,5 +60,5 @@ ifneq ($(wildcard $(top)/power/3.0/platform/mt8171_apu_devfreq_cooling.c),)
 SRC += 3.0/platform/mt8171_apu_devfreq_cooling.o
 endif
 endif
-obj-m += apu_top.o
-apu_top-objs = $(SRC)
+obj-m += apu_top_np8.o
+apu_top_np8-objs = $(SRC)

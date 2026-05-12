@@ -129,10 +129,10 @@ void apupw_dbg_rpc_tag_update(struct apu_dev *ad)
 	trace_apupwr_rpc(rpc);
 }
 
-struct apupwr_tag *apupw_get_tag(void)
+struct apupwr_tag *apupw_get_tag_np8(void)
 {
 	return &pw_tag;
 }
-EXPORT_SYMBOL_GPL(apupw_get_tag);
+EXPORT_SYMBOL_GPL(apupw_get_tag_np8);
 
 

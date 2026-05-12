@@ -321,7 +321,7 @@ out:
 		mutex_unlock(&sup_reg->reg_lock);
 	mutex_unlock(&reg->reg_lock);
 
-	apu_get_power_info(0);
+	apu_get_power_info_np8(0);
 	return ret;
 }
 
@@ -370,7 +370,7 @@ static int regulator_apu_enable(struct apu_regulator_gp *rgul_gp)
 			ret = regulator_apu_set_voltage(rgul_gp, n_volt, n_volt);
 	}
 out:
-	apu_get_power_info(0);
+	apu_get_power_info_np8(0);
 	return ret;
 }
 
@@ -411,7 +411,7 @@ static int regulator_apu_disable(struct apu_regulator_gp *rgul_gp)
 		dst->enabled = 0;
 	}
 
-	apu_get_power_info(0);
+	apu_get_power_info_np8(0);
 out:
 	return ret;
 }

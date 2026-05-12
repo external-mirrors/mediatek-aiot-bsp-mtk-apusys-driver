@@ -29,7 +29,7 @@ static void __exit apu_top_entry_exit(void)
 }
 
 // caller is middleware
-int apu_power_drv_init(struct apusys_core_info *info)
+int apu_power_drv_init_np8(struct apusys_core_info *info)
 {
 	pr_info("%s ++\n", __func__);
 	if (g_apupw_drv_ver != 3)
@@ -39,20 +39,20 @@ int apu_power_drv_init(struct apusys_core_info *info)
 
 	return 0;
 }
-EXPORT_SYMBOL(apu_power_drv_init);
+EXPORT_SYMBOL(apu_power_drv_init_np8);
 
 // caller is middleware
-void apu_power_drv_exit(void)
+void apu_power_drv_exit_np8(void)
 {
 	if (g_apupw_drv_ver != 3)
 		apupw_dbg_exit();	// 2.5
 	else
 		aputop_dbg_exit();	// 3.0
 }
-EXPORT_SYMBOL(apu_power_drv_exit);
+EXPORT_SYMBOL(apu_power_drv_exit_np8);
 
 /* caller is middleware */
-int apu_power_top_on(void)
+int apu_power_top_on_np8(void)
 {
 	pr_info("%s ++\n", __func__);
 	if (g_apupw_drv_ver == 3 && g_apupw_enhanced_pwr_flow == 1)
@@ -60,16 +60,16 @@ int apu_power_top_on(void)
 
 	return 0;
 }
-EXPORT_SYMBOL(apu_power_top_on);
+EXPORT_SYMBOL(apu_power_top_on_np8);
 
 /* caller is middleware */
-void apu_power_top_off(void)
+void apu_power_top_off_np8(void)
 {
 	pr_info("%s ++\n", __func__);
 	if (g_apupw_drv_ver == 3 && g_apupw_enhanced_pwr_flow == 1)
 		apu_top_3_off();
 }
-EXPORT_SYMBOL(apu_power_top_off);
+EXPORT_SYMBOL(apu_power_top_off_np8);
 
 module_init(apu_top_entry_init);
 module_exit(apu_top_entry_exit);

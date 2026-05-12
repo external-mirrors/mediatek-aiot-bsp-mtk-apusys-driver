@@ -22,8 +22,8 @@ int mvpu_init(struct apusys_core_info *info);
 void mvpu_exit(void);
 int mnoc_init(struct apusys_core_info *info);
 void mnoc_exit(void);
-int apu_power_drv_init(struct apusys_core_info *info);
-void apu_power_drv_exit(void);
+int apu_power_drv_init_np8(struct apusys_core_info *info);
+void apu_power_drv_exit_np8(void);
 int apupwr_init_tags(struct apusys_core_info *info);
 void apupwr_exit_tags(void);
 int debug_init(struct apusys_core_info *info);
@@ -46,8 +46,8 @@ int apu_smmu_device_init(struct apusys_core_info *info);
 void apu_smmu_device_exit(void);
 int apu_pbm_drv_init(struct apusys_core_info *info);
 void apu_pbm_drv_exit(void);
-int apu_power_top_on(void);
-void apu_power_top_off(void);
+int apu_power_top_on_np8(void);
+void apu_power_top_off_np8(void);
 
 /*
  * init function at other modulses
@@ -57,7 +57,7 @@ static int (*apusys_init_func[])(struct apusys_core_info *) = {
 	sw_logger_init,
 	hw_logger_init,
 //	apupwr_init_tags,
-	apu_power_drv_init,
+	apu_power_drv_init_np8,
 	devapc_init,
 	mnoc_init,
 	reviser_init,
@@ -103,7 +103,7 @@ static void (*apusys_exit_func[])(void) = {
 	apummu_exit,
 	mnoc_exit,
 	devapc_exit,
-	apu_power_drv_exit,
+	apu_power_drv_exit_np8,
 //	apupwr_exit_tags,
 	hw_logger_exit,
 	sw_logger_exit,

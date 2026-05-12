@@ -104,7 +104,7 @@ static int apu_power_on_edma(struct edma_device *edma_device)
 
 	__pm_stay_awake(edma_device->ws);
 
-	ret = apu_device_power_on(EDMA);
+	ret = apu_device_power_on_np8(EDMA);
 	if (ret)
 		goto err;
 	return 0;
@@ -118,7 +118,7 @@ static int apu_power_off_edma(struct edma_device *edma_device)
 {
 	int ret = 0;
 
-	ret = apu_device_power_off(EDMA);
+	ret = apu_device_power_off_np8(EDMA);
 	if (ret)
 		goto err;
 	__pm_relax(edma_device->ws);
@@ -229,7 +229,7 @@ int edma_power_off(struct edma_sub *edma_sub, u8 force)
 		if (force == 1) {
 
 			if (edma_device->power_state != EDMA_POWER_OFF) {
-				ret = apu_device_power_suspend(EDMA, 1);
+				ret = apu_device_power_suspend_np8(EDMA, 1);
 
 				pr_notice("%s: force power off!!\n", __func__);
 				if (!ret) {

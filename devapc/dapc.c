@@ -534,7 +534,7 @@ static int apusys_devapc_probe(struct platform_device *pdev)
 	struct dapc_config *cfg;
 
 	dev_info(&pdev->dev, "%s\n", __func__);
-	if (!apusys_power_check())
+	if (!apusys_power_check_np8())
 		return 0;
 
 	devapc_node = pdev->dev.of_node;
@@ -580,7 +580,7 @@ static int apusys_devapc_probe(struct platform_device *pdev)
 		disable_irq(drv->irq);
 	}
 
-	ret = apu_power_callback_device_register(DEVAPC,
+	ret = apu_power_callback_device_register_np8(DEVAPC,
 		apusys_devapc_start, NULL);
 	if (ret) {
 		dev_info(&pdev->dev,
@@ -610,7 +610,7 @@ static int apusys_devapc_remove(struct platform_device *pdev)
 	free_irq(drv->irq, drv);
 	iounmap(drv->reg);
 	apusys_devapc_debug_exit(drv);
-	apu_power_callback_device_unregister(DEVAPC);
+	apu_power_callback_device_unregister_np8(DEVAPC);
 	dapc_drv_put();
 
 	return 0;

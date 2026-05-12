@@ -301,8 +301,8 @@ extern const struct mtk_apu_platdata mt6991_platdata;
 extern const struct mtk_apu_platdata mt8171_platdata;
 extern const struct mtk_apu_platdata mt8189_platdata;
 
-extern int reviser_set_init_info(struct mtk_apu *apu);
-extern int vpu_set_init_info(struct mtk_apu *apu);
+extern int reviser_set_init_info_np8(struct mtk_apu *apu);
+extern int vpu_set_init_info_np8(struct mtk_apu *apu);
 extern int power_set_chip_info(struct mtk_apu *apu);
 
 extern int apu_get_power_dev(struct mtk_apu *apu);

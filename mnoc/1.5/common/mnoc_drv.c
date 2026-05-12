@@ -233,7 +233,7 @@ static int mnoc_probe(struct platform_device *pdev)
 	dev_set_drvdata(&pdev->dev, p_mnoc);
 
 #if MNOC_APU_PWR_CHK
-	if (!apusys_power_check())
+	if (!apusys_power_check_np8())
 		return -1;
 #endif
 	mnoc_drv = *(struct mnoc_plat_drv *)of_device_get_match_data(&pdev->dev);
@@ -279,7 +279,7 @@ static int mnoc_probe(struct platform_device *pdev)
 		LOG_DEBUG("Set IRQ OK.\n");
 #endif
 
-	ret = apu_power_callback_device_register(MNOC,
+	ret = apu_power_callback_device_register_np8(MNOC,
 		mnoc_apusys_top_after_pwr_on, mnoc_apusys_top_before_pwr_off);
 	if (ret) {
 		LOG_ERR("apu_power_callback_device_register return error(%d)\n",
@@ -318,11 +318,11 @@ static int mnoc_remove(struct platform_device *pdev)
 	LOG_DEBUG("+\n");
 
 #if MNOC_APU_PWR_CHK
-	if (!apusys_power_check())
+	if (!apusys_power_check_np8())
 		return 0;
 #endif
 
-	apu_power_callback_device_unregister(MNOC);
+	apu_power_callback_device_unregister_np8(MNOC);
 
 	remove_debugfs();
 	mnoc_qos_remove_sys(&pdev->dev);

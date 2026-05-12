@@ -33,7 +33,7 @@ int mdla_pwr_on_v1_0(u32 core_id, bool force)
 		goto power_on_done;
 	}
 
-	ret = apu_device_power_on(user_mdla);
+	ret = apu_device_power_on_np8(user_mdla);
 
 	if (!ret) {
 		mdla_pwr_debug("%s power on device %d success\n",
@@ -69,7 +69,7 @@ int mdla_pwr_off_v1_0(u32 core_id,
 	if (mdla_device->power_is_on == false)
 		goto power_off_done;
 
-	ret = apu_device_power_off(user_mdla);
+	ret = apu_device_power_off_np8(user_mdla);
 
 	if (!ret) {
 		mdla_pwr_debug("%s power off device %d success\n",

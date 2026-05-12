@@ -183,7 +183,7 @@ enum {
 #define APU_RPC_PWR_STATUS_MASK   (0x1 << \
 	APU_RPC_PWR_STATUS_SHIFT)
 
-int hw_logger_config_init(struct mtk_apu *apu);
+int hw_logger_config_init_np8(struct mtk_apu *apu);
 int hw_logger_ipi_init(struct mtk_apu *apu);
 void hw_logger_ipi_remove(struct mtk_apu *apu);
 

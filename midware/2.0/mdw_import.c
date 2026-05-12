@@ -17,7 +17,7 @@
 
 bool mdw_pwr_check(void)
 {
-	return apusys_power_check();
+	return apusys_power_check_np8();
 }
 
 int mdw_rvs_set_ctx(int type, int idx, uint8_t ctx)

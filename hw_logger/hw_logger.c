@@ -520,7 +520,7 @@ static void apu_hw_log_level_ipi_handler(void *data, unsigned int len, void *pri
 		HWLOGR_ERR("apu_power_on_off fail(%d)\n", ret);
 }
 
-int hw_logger_config_init(struct mtk_apu *apu)
+int hw_logger_config_init_np8(struct mtk_apu *apu)
 {
 	unsigned long flags;
 	struct logger_init_info *st_logger_init_info;
@@ -585,7 +585,7 @@ int hw_logger_config_init(struct mtk_apu *apu)
 
 	return 0;
 }
-EXPORT_SYMBOL(hw_logger_config_init);
+EXPORT_SYMBOL(hw_logger_config_init_np8);
 
 int hw_logger_ipi_init(struct mtk_apu *apu)
 {

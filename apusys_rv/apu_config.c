@@ -89,13 +89,13 @@ int apu_config_setup(struct mtk_apu *apu)
 		goto out;
 	}
 
-	ret = sw_logger_config_init(apu);
+	ret = sw_logger_config_init_np8(apu);
 	if (ret) {
 		dev_info(dev, "sw logger config init failed\n");
 		goto out;
 	}
 
-	ret = hw_logger_config_init(apu);
+	ret = hw_logger_config_init_np8(apu);
 	if (ret) {
 		dev_info(apu->dev, "hw logger config init failed\n");
 		goto out;
