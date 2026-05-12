@@ -21,8 +21,8 @@ int vpu_init(struct apusys_core_info *info);
 void vpu_exit(void);
 int mnoc_init(struct apusys_core_info *info);
 void mnoc_exit(void);
-int apu_power_drv_init(struct apusys_core_info *info);
-void apu_power_drv_exit(void);
+int apu_power_drv_init_np6(struct apusys_core_info *info);
+void apu_power_drv_exit_np6(void);
 int apupwr_init_tags(struct apusys_core_info *info);
 void apupwr_exit_tags(void);
 int debug_init(struct apusys_core_info *info);
@@ -41,8 +41,8 @@ int apu_rproc_init(struct apusys_core_info *info);
 void apu_rproc_exit(void);
 int aov_init(struct apusys_core_info *info);
 void aov_exit(void);
-int apu_power_top_on(void);
-void apu_power_top_off(void);
+int apu_power_top_on_np6(void);
+void apu_power_top_off_np6(void);
 
 
 #endif

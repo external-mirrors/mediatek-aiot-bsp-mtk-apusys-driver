@@ -42,7 +42,7 @@ int mdla_pwr_on_v2_0(u32 core_id, bool force)
 		goto power_on_done;
 
 	poweron_t = sched_clock();
-	ret = apu_device_power_on(user_mdla);
+	ret = apu_device_power_on_np6(user_mdla);
 
 	if (!ret) {
 		mdla_pwr_debug("%s power on device %d (mdla core %d) success\n",
@@ -95,7 +95,7 @@ int mdla_pwr_off_v2_0(u32 core_id,
 	if (mdla_get_device(core_id)->sw_power_is_on)
 		goto power_off_done;
 
-	ret = apu_device_power_suspend(MDLA0 + core_id, suspend);
+	ret = apu_device_power_suspend_np6(MDLA0 + core_id, suspend);
 	if (!ret) {
 		mdla_pwr_debug("%s power off device %d (mdla-%d) success\n",
 					__func__, MDLA0 + core_id, core_id);

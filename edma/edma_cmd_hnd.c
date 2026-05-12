@@ -114,7 +114,7 @@ int edma_power_on(struct edma_sub *edma_sub)
 			EDMA_POWER_ON) {
 			LOG_ERR("%s power on twice\n", __func__);
 		} else {
-			ret = apu_device_power_on(EDMA);
+			ret = apu_device_power_on_np6(EDMA);
 			if (!ret) {
 				LOG_DBG("%s power on success\n", __func__);
 				edma_device->power_state = EDMA_POWER_ON;
@@ -148,7 +148,7 @@ void edma_start_power_off(struct work_struct *work)
 
 	mutex_lock(&edmaDev->power_mutex);
 
-	ret = apu_device_power_off(EDMA);
+	ret = apu_device_power_off_np6(EDMA);
 	if (ret != 0) {
 		LOG_ERR("%s power off fail\n", __func__);
 	} else {
@@ -195,7 +195,7 @@ int edma_power_off(struct edma_sub *edma_sub, u8 force)
 		if (force == 1) {
 
 			if (edma_device->power_state != EDMA_POWER_OFF) {
-				ret = apu_device_power_suspend(EDMA, 1);
+				ret = apu_device_power_suspend_np6(EDMA, 1);
 
 				pr_notice("%s: force power off!!\n", __func__);
 				if (!ret) {

@@ -15,7 +15,7 @@
 #include "apusys_core.h"
 
 /* define */
-#define APUSYS_DEV_NAME "apusys"
+#define APUSYS_DEV_NAME "apusys-np6"
 
 
 /* global variable */
@@ -29,7 +29,7 @@ static int (*apusys_init_func[])(struct apusys_core_info *) = {
 	sw_logger_init,
 	hw_logger_init,
 //	apupwr_init_tags,
-	apu_power_drv_init,
+	apu_power_drv_init_np6,
 	devapc_init,
 	mnoc_init,
 	reviser_init,
@@ -69,7 +69,7 @@ static void (*apusys_exit_func[])(void) = {
 	reviser_exit,
 	mnoc_exit,
 	devapc_exit,
-	apu_power_drv_exit,
+	apu_power_drv_exit_np6,
 //	apupwr_exit_tags,
 	hw_logger_exit,
 	sw_logger_exit,
@@ -97,7 +97,7 @@ static int __init apusys_init(void)
 	/* init apusys_dev */
 	create_dbg_root();
 
-	apu_power_top_on();
+	apu_power_top_on_np6();
 
 	/* call init func */
 	for (i = 0; i < func_num; i++) {
@@ -117,7 +117,7 @@ static int __init apusys_init(void)
 		}
 	}
 
-	apu_power_top_off();
+	apu_power_top_off_np6();
 
 	return ret;
 }

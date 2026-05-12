@@ -116,15 +116,15 @@ static void mdla_pwr_off_timer_cancel(u32 core_id)
 
 static void mdla_pwr_set_opp(u32 core_id, int opp)
 {
-	apu_device_set_opp(get_pwr_id(core_id), opp);
+	apu_device_set_opp_np6(get_pwr_id(core_id), opp);
 }
 
 static void mdla_pwr_set_opp_by_boost(u32 core_id, int boost_val)
 {
 	unsigned char mdla_opp = 0;
 
-	mdla_opp = apusys_boost_value_to_opp(get_pwr_id(core_id), (unsigned char)boost_val);
-	apu_device_set_opp(get_pwr_id(core_id), mdla_opp);
+	mdla_opp = apusys_boost_value_to_opp_np6(get_pwr_id(core_id), (unsigned char)boost_val);
+	apu_device_set_opp_np6(get_pwr_id(core_id), mdla_opp);
 	mdla_pwr_debug("core: %d, opp: %d\n", core_id, mdla_opp);
 }
 
@@ -133,8 +133,8 @@ static void mdla_pwr_switch_off_on(u32 core_id)
 	struct mdla_pwr_ctrl *pwr_ctrl = mdla_get_device(core_id)->power;
 
 	mutex_lock_nested(&pwr_ctrl->lock, core_id);
-	if (apu_device_power_off(get_pwr_id(core_id))
-			|| apu_device_power_on(get_pwr_id(core_id)))
+	if (apu_device_power_off_np6(get_pwr_id(core_id))
+			|| apu_device_power_on_np6(get_pwr_id(core_id)))
 		mdla_err("%s: fail\n", __func__);
 	mutex_unlock(&pwr_ctrl->lock);
 }
@@ -167,7 +167,7 @@ static int mdla_dbg_pwr_show(struct seq_file *s, void *data)
 		mdla_device = mdla_get_device(i);
 
 		seq_printf(s, "---- core %d ----\n", i);
-		seq_printf(s, "apu power status = %d\n", apu_get_power_on_status(get_pwr_id(i)));
+		seq_printf(s, "apu power status = %d\n", apu_get_power_on_status_np6(get_pwr_id(i)));
 		seq_printf(s, "power_is_on      = %d\n", mdla_device->power_is_on);
 		seq_printf(s, "sw_power_is_on   = %d\n", mdla_device->sw_power_is_on);
 		seq_printf(s, "cmd_list_cnt     = %d\n", mdla_device->cmd_list_cnt);
@@ -263,7 +263,7 @@ int mdla_pwr_get_random_boost_val(void)
 
 bool mdla_pwr_apusys_disabled(void)
 {
-	return !apusys_power_check();
+	return !apusys_power_check_np6();
 }
 
 void mdla_pwr_reset_setup(void (*hw_reset)(u32 core_id, const char *str))
@@ -298,7 +298,7 @@ int mdla_pwr_device_register(struct platform_device *pdev,
 
 	for_each_mdla_core(i) {
 		user_mdla = get_pwr_id(i);
-		ret = apu_power_device_register(user_mdla, pdev);
+		ret = apu_power_device_register_np6(user_mdla, pdev);
 		if (!ret) {
 			mdla_drv_debug("%s register power device %d success\n",
 							__func__,
@@ -372,7 +372,7 @@ alloc_err:
 
 reg_pwr_err:
 	for (i = i - 1;  i >= 0; i--)
-		apu_power_device_unregister(get_pwr_id(i));
+		apu_power_device_unregister_np6(get_pwr_id(i));
 
 	kfree(pwr_data);
 
@@ -388,7 +388,7 @@ int mdla_pwr_device_unregister(struct platform_device *pdev)
 		mdla_power.off(i, 0, true);
 
 	for_each_mdla_core(i) {
-		apu_power_device_unregister(get_pwr_id(i));
+		apu_power_device_unregister_np6(get_pwr_id(i));
 
 		pwr_ctrl = mdla_get_device(i)->power;
 		if (!pwr_ctrl)

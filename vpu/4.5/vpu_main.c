@@ -44,7 +44,7 @@ static int vpu_resume(struct vpu_device *vd);
 #define VPU_NUM_MAX 3
 struct vpu_probe_info probe_info[VPU_NUM_MAX];
 
-int vpu_set_init_info(struct mtk_apu *apu)
+int vpu_set_init_info_np6(struct mtk_apu *apu)
 {
 	int i;
 	struct vpu_probe_info *p;
@@ -114,9 +114,9 @@ int vpu_set_init_info(struct mtk_apu *apu)
 
 	return 0;
 }
-EXPORT_SYMBOL(vpu_set_init_info);
+EXPORT_SYMBOL(vpu_set_init_info_np6);
 
-int vpu_init_info_remove(struct mtk_apu *apu)
+int vpu_init_info_remove_np6(struct mtk_apu *apu)
 {
 	int i;
 	struct vpu_probe_info *p;
@@ -127,7 +127,7 @@ int vpu_init_info_remove(struct mtk_apu *apu)
 	}
 	return 0;
 }
-EXPORT_SYMBOL(vpu_init_info_remove);
+EXPORT_SYMBOL(vpu_init_info_remove_np6);
 
 /* handle different user query */
 static int vpu_ucmd_handle(struct vpu_device *vd,
@@ -1134,7 +1134,7 @@ static struct platform_driver vpu_plat_drv = {
 	.probe   = vpu_probe,
 	.remove  = vpu_remove,
 	.driver  = {
-	.name = "vpu",
+	.name = "vpu-np6",
 	.owner = THIS_MODULE,
 	.of_match_table = vpu_of_ids,
 	}
@@ -1174,7 +1174,7 @@ int vpu_init(struct apusys_core_info *info)
 	int ret;
 
 	pr_info("%s ++\n", __func__);
-	if (!apusys_power_check()) {
+	if (!apusys_power_check_np6()) {
 		pr_info("%s: vpu is disabled by apusys\n", __func__);
 		return -ENODEV;
 	}

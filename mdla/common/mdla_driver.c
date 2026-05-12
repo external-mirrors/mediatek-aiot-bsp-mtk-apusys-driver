@@ -120,8 +120,8 @@ static int apusys_mdla_rt_handler(int type, void *hnd,
 	return ret;
 }
 
-#define MDLA_DEVICE_NAME "mdlactl"
-#define MDLA_CLASS_NAME "mdla"
+#define MDLA_DEVICE_NAME "mdlactl-np6"
+#define MDLA_CLASS_NAME "mdla-np6"
 
 static dev_t mdlactl_dev_num;
 static struct cdev *mdlactl_cdev;

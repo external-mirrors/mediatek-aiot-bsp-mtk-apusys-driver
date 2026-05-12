@@ -436,9 +436,9 @@ static int apupw_dbg_power_stress(int type, int device, int opp)
 				 * it may not activate update_devfreq
 				 */
 				if (id != APUCORE)
-					apu_device_set_opp(id, opp);
+					apu_device_set_opp_np6(id, opp);
 				else
-					apu_qos_set_vcore(opp);
+					apu_qos_set_vcore_np6(opp);
 			}
 		} else {
 			id = _apupw_dbg_id2user(device);
@@ -446,7 +446,7 @@ static int apupw_dbg_power_stress(int type, int device, int opp)
 				pr_info("%s err with device = %d\n", __func__, device);
 				return -1;
 			}
-			apu_device_set_opp(id, opp);
+			apu_device_set_opp_np6(id, opp);
 		}
 		break;
 
@@ -455,7 +455,7 @@ static int apupw_dbg_power_stress(int type, int device, int opp)
 			for (id = 0 ; id < APUSYS_POWER_USER_NUM ; id++) {
 				if (IS_ERR_OR_NULL(_apupw_valid_leaf_df(id)))
 					continue;
-				apu_device_power_on(id);
+				apu_device_power_on_np6(id);
 			}
 		} else {
 			id = _apupw_dbg_id2user(device);
@@ -463,7 +463,7 @@ static int apupw_dbg_power_stress(int type, int device, int opp)
 				pr_info("%s err with device = %d\n", __func__, device);
 				return -1;
 			}
-			apu_device_power_on(id);
+			apu_device_power_on_np6(id);
 		}
 		break;
 
@@ -481,15 +481,15 @@ static int apupw_dbg_power_stress(int type, int device, int opp)
 				 */
 				gov_data = ad->df->data;
 				if (id != APUCORE)
-					apu_device_set_opp(id, gov_data->max_opp);
+					apu_device_set_opp_np6(id, gov_data->max_opp);
 				else
-					apu_qos_set_vcore(gov_data->max_opp);
+					apu_qos_set_vcore_np6(gov_data->max_opp);
 			}
 			/* turn all devices off */
 			for (id = 0 ; id < APUSYS_POWER_USER_NUM ; id++) {
 				if (IS_ERR_OR_NULL(_apupw_valid_leaf_df(id)))
 					continue;
-				apu_device_power_off(id);
+				apu_device_power_off_np6(id);
 			}
 
 		} else {
@@ -508,10 +508,10 @@ static int apupw_dbg_power_stress(int type, int device, int opp)
 			 */
 			gov_data = ad->df->data;
 			if (id != APUCORE)
-				apu_device_set_opp(id, gov_data->max_opp);
+				apu_device_set_opp_np6(id, gov_data->max_opp);
 			else
-				apu_qos_set_vcore(gov_data->max_opp);
-			apu_device_power_off(id);
+				apu_qos_set_vcore_np6(gov_data->max_opp);
+			apu_device_power_off_np6(id);
 		}
 		break;
 

@@ -105,5 +105,5 @@ enum LOG_LEVEL apupw_dbg_get_loglvl(void);
 void apupw_dbg_set_loglvl(enum LOG_LEVEL lvl);
 int apupw_dbg_get_fixopp(void);
 void apupw_dbg_set_fixopp(int fix);
-struct apupwr_tag *apupw_get_tag(void);
+struct apupwr_tag *apupw_get_tag_np6(void);
 #endif

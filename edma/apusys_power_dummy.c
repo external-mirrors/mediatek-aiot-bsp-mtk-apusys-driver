@@ -22,47 +22,47 @@
 
 
 
-int apu_device_power_suspend(enum DVFS_USER user, int is_suspend)
+int apu_device_power_suspend_np6(enum DVFS_USER user, int is_suspend)
 {
 	return 0;
 }
 
-int apu_device_power_off(enum DVFS_USER user)
+int apu_device_power_off_np6(enum DVFS_USER user)
 {
 	return 0;
 }
 
 
-int apu_device_power_on(enum DVFS_USER user)
+int apu_device_power_on_np6(enum DVFS_USER user)
 {
 		return 0;
 }
 
-int apu_power_device_register(enum DVFS_USER user, struct platform_device *pdev)
+int apu_power_device_register_np6(enum DVFS_USER user, struct platform_device *pdev)
 {
 
 	return 0;
 }
 
 
-bool apusys_power_check(void)
+bool apusys_power_check_np6(void)
 {
 	return true;
 
 }
 
-int apu_power_callback_device_register(enum POWER_CALLBACK_USER user,
+int apu_power_callback_device_register_np6(enum POWER_CALLBACK_USER user,
 void (*power_on_callback)(void *para), void (*power_off_callback)(void *para))
 {
 	return 0;
 }
 
-void apu_power_device_unregister(enum DVFS_USER user)
+void apu_power_device_unregister_np6(enum DVFS_USER user)
 {
 
 }
 
-void apu_power_callback_device_unregister(enum POWER_CALLBACK_USER user)
+void apu_power_callback_device_unregister_np6(enum POWER_CALLBACK_USER user)
 {
 
 }

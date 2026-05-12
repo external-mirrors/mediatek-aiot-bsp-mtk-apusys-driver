@@ -46,7 +46,7 @@ int reviser_power_on(void *drvinfo)
 	mutex_lock(&rdv->lock.mutex_power);
 	if (rdv->power.power_count == 0) {
 
-		ret = apu_device_power_on(REVISER);
+		ret = apu_device_power_on_np6(REVISER);
 		if (ret < 0)
 			LOG_ERR("PowerON Fail (%d)\n", ret);
 
@@ -75,7 +75,7 @@ int reviser_power_off(void *drvinfo)
 		return ret;
 	} else if (rdv->power.power_count == 0) {
 
-		ret = apu_device_power_off(REVISER);
+		ret = apu_device_power_off_np6(REVISER);
 		if (ret < 0)
 			LOG_ERR("PowerON Fail (%d)\n", ret);
 

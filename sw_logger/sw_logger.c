@@ -186,7 +186,7 @@ static void apu_sw_log_level_ipi_handler(void *data, unsigned int len, void *pri
 	LOGGER_INFO("log_level = 0x%x (%d)\n", log_level, len);
 }
 
-int sw_logger_config_init(struct mtk_apu *apu)
+int sw_logger_config_init_np6(struct mtk_apu *apu)
 {
 	int ret;
 	unsigned long flags;
@@ -233,7 +233,7 @@ int sw_logger_config_init(struct mtk_apu *apu)
 
 	return 0;
 }
-EXPORT_SYMBOL(sw_logger_config_init);
+EXPORT_SYMBOL(sw_logger_config_init_np6);
 
 int sw_logger_ipi_init(struct mtk_apu *apu)
 {

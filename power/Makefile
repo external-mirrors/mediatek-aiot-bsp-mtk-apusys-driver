@@ -47,5 +47,5 @@ SRC += 3.0/platform/mt8195_apu_devfreq_cooling.o
 endif
 endif
 
-obj-m += apu_top.o
-apu_top-objs = $(SRC)
+obj-m += apu_top_np6.o
+apu_top_np6-objs = $(SRC)

@@ -153,7 +153,7 @@ enum {
 
 /* #define hw_logger_DEBUG */
 
-int hw_logger_config_init(struct mtk_apu *apu);
+int hw_logger_config_init_np6(struct mtk_apu *apu);
 int hw_logger_ipi_init(struct mtk_apu *apu);
 void hw_logger_ipi_remove(struct mtk_apu *apu);
 
