@@ -192,6 +192,19 @@ static const struct of_device_id of_match_apu_top[] = {
 	{ /* end of list */},
 };
 
+bool apu_top_3_hw_present(void)
+{
+	struct device_node *np;
+
+	np = of_find_matching_node(NULL, of_match_apu_top);
+	if (np) {
+		of_node_put(np);
+		return true;
+	}
+
+	return false;
+}
+
 static const struct dev_pm_ops mtk_aputop_pm_ops = {
 	.prepare = apu_top_suspend_prepare,
 	SET_RUNTIME_PM_OPS(aputop_pwr_off_rpm_cb, aputop_pwr_on_rpm_cb, NULL)

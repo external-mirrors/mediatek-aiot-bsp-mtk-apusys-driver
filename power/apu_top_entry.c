@@ -16,8 +16,21 @@ static int __init apu_top_entry_init(void)
 {
 	int ret = 0;
 
-	ret |= apu_power_init();
-	ret |= apu_top_3_init();
+	/* Both np6/np8 may autoload; only load if our apu_top HW is in DT. */
+	if (!apu_top_3_hw_present()) {
+		pr_info("%s: no matching apu_top_3 node, skip load\n", __func__);
+		return -ENODEV;
+	}
+
+	ret = apu_power_init();
+	if (ret)
+		return ret;
+
+	ret = apu_top_3_init();
+	if (ret) {
+		apu_power_exit();
+		return ret;
+	}
 
 	return ret;
 }
