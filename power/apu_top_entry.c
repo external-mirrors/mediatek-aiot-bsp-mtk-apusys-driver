@@ -15,6 +15,12 @@ static int __init apu_top_entry_init(void)
 {
 	int ret = 0;
 
+	/* Both np6/np8 may autoload; only load if our apu_top HW is in DT. */
+	if (!apu_top_3_hw_present()) {
+		pr_info("%s: no matching apu_top_3 node, skip load\n", __func__);
+		return -ENODEV;
+	}
+
 	if (g_apupw_drv_ver != 3)
 		ret |= apu_power_init();	// 2.5
 	else
