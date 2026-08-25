@@ -53,7 +53,7 @@ static int apumem_probe(struct platform_device *pdev)
 			devm_kzalloc(dev, sizeof(*pdev->dev.dma_parms), GFP_KERNEL);
 	}
 	if (pdev->dev.dma_parms) {
-		ret = dma_set_max_seg_size(dev, mask);
+		ret = apu_dma_set_max_seg_size(dev, mask);
 		if (ret)
 			dev_info(dev, "Failed to set DMA segment size\n");
 	}
@@ -66,7 +66,7 @@ static int apumem_probe(struct platform_device *pdev)
 	return ret;
 }
 
-static int apumem_remove(struct platform_device *pdev)
+APUSYS_PLATFORM_REMOVE(apumem_remove)
 {
 	int type = 0;
 

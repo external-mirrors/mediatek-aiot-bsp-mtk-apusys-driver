@@ -29,7 +29,7 @@ static int mdw_cmd_run(struct mdw_fpriv *mpriv, struct mdw_cmd *c)
 		mdw_drv_err("s(0x%llx) run cmd(0x%llx) fail(%d)\n",
 			(uint64_t) c->mpriv, c->kid, ret);
 		dma_fence_set_error(f, ret);
-		if (dma_fence_signal(f)) {
+		if (apu_dma_fence_signal(f)) {
 			mdw_drv_warn("c(0x%llx) signal fence fail\n", (uint64_t)c);
 			if (f->ops->get_timeline_name && f->ops->get_driver_name) {
 				mdw_drv_warn(" fence name(%s-%s)\n",
@@ -94,7 +94,7 @@ static int mdw_cmd_complete(struct mdw_cmd *c, int ret)
 	/* signal done */
 	c->fence = NULL;
 	atomic_dec(&c->is_running);
-	if (dma_fence_signal(f)) {
+	if (apu_dma_fence_signal(f)) {
 		mdw_drv_warn("c(0x%llx) signal fence fail\n", (uint64_t)c);
 		if (f->ops->get_timeline_name && f->ops->get_driver_name) {
 			mdw_drv_warn(" fence name(%s-%s)\n",

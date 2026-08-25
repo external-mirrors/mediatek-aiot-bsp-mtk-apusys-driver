@@ -20,7 +20,7 @@ static int apusys_aov_smmu_probe(struct platform_device *pdev)
 	return 0;
 }
 
-static int apusys_aov_smmu_remove(struct platform_device *pdev)
+APUSYS_PLATFORM_REMOVE(apusys_aov_smmu_remove)
 {
 	dev_info(&pdev->dev, "%s removed\n", __func__);
 	return 0;
@@ -49,7 +49,7 @@ static int secure_apu_smmu_probe(struct platform_device *pdev)
 	return 0;
 }
 
-static int secure_apu_smmu_remove(struct platform_device *pdev)
+APUSYS_PLATFORM_REMOVE(secure_apu_smmu_remove)
 {
 	dev_info(&pdev->dev, "%s removed\n", __func__);
 	return 0;

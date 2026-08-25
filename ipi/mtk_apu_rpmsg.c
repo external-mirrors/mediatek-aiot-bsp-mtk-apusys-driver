@@ -139,7 +139,8 @@ static void mtk_apu_rpmsg_destroy_ept(struct rpmsg_endpoint *ept)
 	kref_put(&ept->refcount, __mtk_ept_release);
 }
 
-static int mtk_apu_rpmsg_send(struct rpmsg_endpoint *ept, void *data, int len)
+static int mtk_apu_rpmsg_send(struct rpmsg_endpoint *ept,
+			      APU_RPMSG_CONST void *data, int len)
 {
 	struct mtk_apu_rpmsg_rproc_subdev *mtk_subdev =
 		to_mtk_apu_rpmsg_endpoint(ept)->mtk_subdev;
@@ -149,7 +150,7 @@ static int mtk_apu_rpmsg_send(struct rpmsg_endpoint *ept, void *data, int len)
 }
 
 static int mtk_apu_rpmsg_trysend(struct rpmsg_endpoint *ept,
-				 void *data, int len)
+				 APU_RPMSG_CONST void *data, int len)
 {
 	struct mtk_apu_rpmsg_rproc_subdev *mtk_subdev =
 		to_mtk_apu_rpmsg_endpoint(ept)->mtk_subdev;
@@ -162,7 +163,8 @@ static int mtk_apu_rpmsg_trysend(struct rpmsg_endpoint *ept,
 					  len, 0);
 }
 
-static int mtk_apu_rpmsg_set_signals(struct rpmsg_endpoint *ept, void *data, int on, u32 off)
+static int mtk_apu_rpmsg_set_signals(struct rpmsg_endpoint *ept,
+				     APU_RPMSG_CONST void *data, int on, u32 off)
 {
 	struct mtk_apu_rpmsg_rproc_subdev *mtk_subdev =
 		to_mtk_apu_rpmsg_endpoint(ept)->mtk_subdev;

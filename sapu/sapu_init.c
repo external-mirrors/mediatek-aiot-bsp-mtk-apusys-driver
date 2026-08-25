@@ -416,7 +416,7 @@ static int apusys_sapu_probe(struct platform_device *pdev)
 
 	return ret;
 }
-static int apusys_sapu_remove(struct platform_device *pdev)
+APUSYS_PLATFORM_REMOVE(apusys_sapu_remove)
 {
 	struct device *dev = &pdev->dev;
 

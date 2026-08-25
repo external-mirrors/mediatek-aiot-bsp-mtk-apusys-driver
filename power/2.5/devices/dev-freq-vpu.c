@@ -260,7 +260,7 @@ out:
 }
 
 
-static int vpu_devfreq_remove(struct platform_device *pdev)
+APUSYS_PLATFORM_REMOVE(vpu_devfreq_remove)
 {
 	struct apu_dev *ad = platform_get_drvdata(pdev);
 

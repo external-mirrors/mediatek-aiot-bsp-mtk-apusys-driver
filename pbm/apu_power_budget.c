@@ -13,10 +13,9 @@
 #include <linux/time64.h>
 #include <linux/uaccess.h>
 
-#if 0 //Eric+
+#if IS_ENABLED(CONFIG_MTK_PEAK_POWER_BUDGET)
 #include "mtk_peak_power_budget.h"
 #endif
-
 #if IS_ENABLED(CONFIG_MTK_AEE_FEATURE)
 #include <mt-plat/aee.h>
 #endif
@@ -140,7 +139,9 @@ static int soc_pbm_request(int budget)
 	uint32_t curr_us = 0;
 #endif
 	soc_apu_budget = budget;
-	//kicker_ppb_request_power(KR_APU, budget);
+#if IS_ENABLED(CONFIG_MTK_PEAK_POWER_BUDGET)
+	kicker_ppb_request_power(KR_APU, budget);
+#endif
 
 #if UPDATE_APU_MBOX
 	t = sched_clock();
@@ -220,7 +221,7 @@ int apu_power_budget(enum pbm_mode mode, int counter)
 				pr_debug("%s mode:%d cancel off_timer\n",
 						__func__, mode);
 #endif
-				del_timer(&apu_pbm_param_arr[mode].off_timer);
+				timer_delete(&apu_pbm_param_arr[mode].off_timer);
 			}
 
 			apu_power_budget_judgement();
@@ -355,7 +356,7 @@ void apu_pbm_drv_exit(void)
 
 	for (mode = 0 ; mode < PBM_MODE_MAX ; mode++) {
 		if (timer_pending(&apu_pbm_param_arr[mode].off_timer))
-			del_timer(&apu_pbm_param_arr[mode].off_timer);
+			timer_delete(&apu_pbm_param_arr[mode].off_timer);
 	}
 
 #if UPDATE_APU_MBOX

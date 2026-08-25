@@ -56,7 +56,7 @@ static const struct file_operations name ## _fops = {			\
 	.release = simple_attr_release,					\
 	.read	 = debugfs_attr_read,					\
 	.write	 = debugfs_attr_write,					\
-	.llseek  = no_llseek,						\
+	.llseek  = noop_llseek,						\
 }
 
 DEFINE_IPI_DBGFS_ATTRIBUTE(ulog,           MDLA_IPI_ULOG,           0, "0x%llx\n");
@@ -265,7 +265,7 @@ static void mdla_plat_v5_dbgfs_usage(struct seq_file *s, void *data)
 	seq_puts(s, "\n----------- allocate debug memory -----------\n");
 	seq_printf(s, "echo [size(dec)] > /d/mdla/%s\n", DBGFS_MEM_NAME);
 
-	seq_puts(s, "\n----------- set debug options (after Liber) -----------\n");
+	seq_puts(s, "\n----------- set debug options -----------\n");
 	seq_printf(s, "echo [mask(hex))] > /d/mdla/%s\n", mdla_plat_get_ipi_str(MDLA_IPI_DBG_OPTIONS));
 	seq_puts(s, "\tDump cmdbuf in seq log while CMD hang            = 0x1\n");
 	seq_puts(s, "\tEnable external HSE check while free HSE         = 0x10\n");

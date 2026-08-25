@@ -115,6 +115,8 @@ static int aputop_pwr_off_rpm_cb(struct device *dev)
 
 static int apu_top_probe(struct platform_device *pdev)
 {
+	int ret;
+
 	dev_info(&pdev->dev, "%s +\n", __func__);
 	pwr_data = of_device_get_match_data(&pdev->dev);
 
@@ -132,10 +134,14 @@ static int apu_top_probe(struct platform_device *pdev)
 
 	pm_runtime_enable(&pdev->dev);
 
-	return pwr_data->plat_aputop_pb(pdev);
+	ret = pwr_data->plat_aputop_pb(pdev);
+	if (!ret)
+		platform_set_drvdata(pdev, (void *)pwr_data);
+
+	return ret;
 }
 
-static int apu_top_remove(struct platform_device *pdev)
+APUSYS_PLATFORM_REMOVE(apu_top_remove)
 {
 	if (check_pwr_data())
 		return -ENODEV;

@@ -301,7 +301,7 @@ static int apu_rpc_probe(struct platform_device *pdev)
 	return apupw_dbg_register_nodes(dev);
 }
 
-static int apu_rpc_remove(struct platform_device *pdev)
+APUSYS_PLATFORM_REMOVE(apu_rpc_remove)
 {
 	dev_info(&pdev->dev, "%s\n", __func__);
 	iounmap(spm_reg);

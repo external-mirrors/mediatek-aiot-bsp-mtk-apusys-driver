@@ -431,7 +431,7 @@ free_node:
 	return ret;
 }
 
-static int apummu_remove(struct platform_device *pdev)
+APUSYS_PLATFORM_REMOVE(apummu_remove)
 {
 	struct apummu_dev_info *adv = platform_get_drvdata(pdev);
 

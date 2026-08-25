@@ -53,7 +53,7 @@ static struct sg_table *ammu_dmabuf_map_dma(struct dma_buf_attachment *attach,
 {
 	struct ammu_mem_dma_attachment *a = attach->priv;
 	struct sg_table *table = NULL;
-	int attr = attach->dma_map_attrs;
+	int attr = apu_attach_map_attrs(attach);
 	int ret = 0;
 
 	table = a->sgt;
@@ -74,7 +74,7 @@ static void ammu_dmabuf_unmap_dma(struct dma_buf_attachment *attach,
 				    enum dma_data_direction dir)
 {
 	struct ammu_mem_dma_attachment *a = attach->priv;
-	int attr = attach->dma_map_attrs;
+	int attr = apu_attach_map_attrs(attach);
 
 	if (a->uncached)
 		attr |= DMA_ATTR_SKIP_CPU_SYNC;
@@ -448,7 +448,7 @@ int apummu_mem_alloc(struct device *dev, struct apummu_mem *mem)
 #else
 	mem->heap = dma_heap_find("system");
 	if (!mem->heap) {
-		AMMU_LOG_ERR("Cannot get mtk_mm-uncached heap\n");
+		AMMU_LOG_ERR("Cannot get system heap\n");
 		ret = -ENOMEM;
 		goto out;
 	}

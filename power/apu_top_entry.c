@@ -87,3 +87,4 @@ EXPORT_SYMBOL(apu_power_top_off_np8);
 module_init(apu_top_entry_init);
 module_exit(apu_top_entry_exit);
 MODULE_LICENSE("GPL");
+MODULE_DESCRIPTION("MediaTek APUSYS power/clock top driver");

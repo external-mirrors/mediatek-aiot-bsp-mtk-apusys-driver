@@ -602,7 +602,7 @@ err_iomap:
 	return ret;
 }
 
-static int apusys_devapc_remove(struct platform_device *pdev)
+APUSYS_PLATFORM_REMOVE(apusys_devapc_remove)
 {
 	struct dapc_driver *drv = platform_get_drvdata(pdev);
 

@@ -207,7 +207,7 @@ static struct sg_table *mdw_dmabuf_map_dma(struct dma_buf_attachment *attach,
 {
 	struct mdw_mem_dma_attachment *a = attach->priv;
 	struct sg_table *table = NULL;
-	int attr = 0;
+	int attr = apu_attach_map_attrs(attach);
 	int ret = 0;
 
 	table = a->sgt;
@@ -229,7 +229,7 @@ static void mdw_dmabuf_unmap_dma(struct dma_buf_attachment *attach,
 				    enum dma_data_direction dir)
 {
 	struct mdw_mem_dma_attachment *a = attach->priv;
-	int attr = 0;
+	int attr = apu_attach_map_attrs(attach);
 
 	mdw_mem_debug("\n");
 
@@ -367,6 +367,10 @@ int mdw_mem_dma_alloc(struct mdw_mem *mem)
 	DEFINE_DMA_BUF_EXPORT_INFO(exp_info);
 	struct device *dev;
 	void *kva;
+	/*
+	 * The generic system heap has no uncached variant, so buffers are
+	 * always mapped uncached and F_MDW_MEM_CACHEABLE cannot be honoured.
+	 */
 	bool uncached = true;
 
 	/* alloc mdw dma-buf container */
@@ -393,11 +397,6 @@ int mdw_mem_dma_alloc(struct mdw_mem *mem)
 			mdw_mem_debug("code %llx dev %s\n",
 				mem->flags, dev_name(dev));
 	}
-	if (mem->flags & F_MDW_MEM_CACHEABLE)
-		uncached = false;
-	else
-		uncached = true;
-
 	if (!dev) {
 		mdw_drv_err("dev invalid\n");
 		ret = -ENOMEM;
@@ -461,4 +460,4 @@ free_mdw_dbuf:
 out:
 	return ret;
 }
-MODULE_IMPORT_NS(DMA_BUF);
+APU_IMPORT_NS_DMA_BUF;

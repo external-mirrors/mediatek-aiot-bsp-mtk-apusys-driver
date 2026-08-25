@@ -277,7 +277,7 @@ static int mdw_cmd_run(struct mdw_fpriv *mpriv, struct mdw_cmd *c)
 		mdw_drv_err("s(0x%llx) run cmd(0x%llx) fail(%d)\n",
 			(uint64_t) c->mpriv, c->kid, ret);
 		dma_fence_set_error(f, ret);
-		if (dma_fence_signal(f)) {
+		if (apu_dma_fence_signal(f)) {
 			mdw_drv_warn("c(0x%llx) signal fence fail\n", (uint64_t)c);
 			if (f->ops->get_timeline_name && f->ops->get_driver_name) {
 				mdw_drv_warn(" fence name(%s-%s)\n",
@@ -348,9 +348,8 @@ struct mdw_cmd_history_tbl *mdw_cmd_ch_tbl_find(struct mdw_cmd *c)
 
 void mdw_cmd_history_init(struct mdw_device *mdev)
 {
-	mdev->heap.data = mdev->predict_cmd_ts;
-	mdev->heap.nr = 0;
-	mdev->heap.size = ARRAY_SIZE(mdev->predict_cmd_ts);
+	apu_min_heap_init(&mdev->heap, mdev->predict_cmd_ts,
+		ARRAY_SIZE(mdev->predict_cmd_ts));
 }
 
 void mdw_cmd_history_deinit(struct mdw_device *mdev)
@@ -405,7 +404,7 @@ static bool mdw_cmd_period_check(uint64_t old_period, uint64_t new_period)
 
 //--------------------------------------------
 
-static void mdw_swap_uint64(void *lhs, void *rhs)
+static void mdw_swap_uint64(void *lhs, void *rhs APU_MIN_HEAP_ARGS)
 {
 	uint64_t temp = *(uint64_t *)lhs;
 
@@ -413,13 +412,13 @@ static void mdw_swap_uint64(void *lhs, void *rhs)
 	*(uint64_t *)rhs = temp;
 }
 
-static bool mdw_less_than(const void *lhs, const void *rhs)
+static bool mdw_less_than(const void *lhs, const void *rhs APU_MIN_HEAP_ARGS)
 {
 	return *(uint64_t *)lhs < *(uint64_t *)rhs;
 }
 
 static const struct min_heap_callbacks mdw_min_heap_funcs = {
-	.elem_size = sizeof(uint64_t),
+	APU_MIN_HEAP_ELEM_SIZE(uint64_t)
 	.less = mdw_less_than,
 	.swp = mdw_swap_uint64,
 };
@@ -553,7 +552,8 @@ static int mdw_cmd_record(struct mdw_cmd *c)
 	if (ch_tbl->period_cnt >= MDW_NUM_HISTORY) {
 		predict_start_ts = c->start_ts + ch_tbl->h_period;
 		mdw_cmd_min_heap_sanity_check(c);
-		min_heap_push(&mdev->heap, &predict_start_ts, &mdw_min_heap_funcs);
+		apu_min_heap_push(&mdev->heap, &predict_start_ts,
+			&mdw_min_heap_funcs);
 		mdw_cmd_debug("predict_start_ts(%llu) nr(%d)",
 				 mdev->predict_cmd_ts[0], mdev->heap.nr);
 	}
@@ -592,7 +592,7 @@ static uint64_t mdw_cmd_get_predict(struct mdw_cmd *c)
 		if (c->end_ts >= predict_start_ts) {
 			mdw_flw_debug("predict cmd start_ts(%llu) is invalid\n",
 					predict_start_ts);
-			min_heap_pop(&mdev->heap, &mdw_min_heap_funcs);
+			apu_min_heap_pop(&mdev->heap, &mdw_min_heap_funcs);
 			predict_start_ts = 0;
 			continue;
 		} else {
@@ -708,7 +708,7 @@ static int mdw_cmd_complete(struct mdw_cmd *c, int ret)
 
 	/* signal done */
 	c->fence = NULL;
-	if (dma_fence_signal(f)) {
+	if (apu_dma_fence_signal(f)) {
 		mdw_drv_warn("c(0x%llx) signal fence fail\n", (uint64_t)c);
 		if (f->ops->get_timeline_name && f->ops->get_driver_name) {
 			mdw_drv_warn(" fence name(%s-%s)\n",

@@ -229,7 +229,7 @@ static int mtk_edma_sub_probe(struct platform_device *pdev)
 	return 0;
 }
 
-static int mtk_edma_sub_remove(struct platform_device *pdev)
+APUSYS_PLATFORM_REMOVE(mtk_edma_sub_remove)
 {
 	return 0;
 }
@@ -380,7 +380,7 @@ dev_out:
 
 }
 
-static int edma_remove(struct platform_device *pdev)
+APUSYS_PLATFORM_REMOVE(edma_remove)
 {
 	struct edma_device *edma_device = platform_get_drvdata(pdev);
 

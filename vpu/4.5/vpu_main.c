@@ -917,7 +917,7 @@ out:
 	return ret;
 }
 
-static int vpu_remove(struct platform_device *pdev)
+APUSYS_PLATFORM_REMOVE(vpu_remove)
 {
 	struct vpu_device *vd = platform_get_drvdata(pdev);
 

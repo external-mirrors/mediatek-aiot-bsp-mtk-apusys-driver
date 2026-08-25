@@ -3,6 +3,7 @@
  * Copyright (c) 2020 MediaTek Inc.
  */
 
+#include <linux/of_platform.h>
 #include <linux/kernel.h>
 #include <linux/module.h>
 #include <linux/of.h>

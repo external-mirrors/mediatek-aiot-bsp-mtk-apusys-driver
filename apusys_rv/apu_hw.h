@@ -51,5 +51,7 @@
 
 /* apu_rpc register definition */
 #define APU_RPC_STATUS_1 (0x34)
+/* Same offset on every np8 platform; see the power platform headers. */
+#define APU_RPC_INTF_PWR_RDY (0x44)
 
 #endif /* APU_HW_H_ */

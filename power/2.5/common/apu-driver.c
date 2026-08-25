@@ -10,7 +10,11 @@
 #include <linux/of_device.h>
 #include <linux/of_platform.h>
 
+#if __has_include(<linux/devfreq-governor.h>)
+#include <linux/devfreq-governor.h>
+#else
 #include "governor.h"
+#endif
 
 #include "apusys_power_user.h"
 #include "apusys_power.h"
@@ -350,7 +354,7 @@ static int apusys_power_probe(struct platform_device *pdev)
 	return err;
 }
 
-static int apusys_power_remove(struct platform_device *pdev)
+APUSYS_PLATFORM_REMOVE(apusys_power_remove)
 {
 	dev_info(&pdev->dev, "%s %d\n", __func__, __LINE__);
 	of_platform_depopulate(&pdev->dev);

@@ -207,7 +207,7 @@ int vhost_apu_ipi_send(struct apu_mbox_hdr hdr)
 EXPORT_SYMBOL(vhost_apu_ipi_send);
 
 #endif
-int apu_ipi_send(struct mtk_apu *apu, u32 id, void *data, u32 len,
+int apu_ipi_send(struct mtk_apu *apu, u32 id, const void *data, u32 len,
 		 u32 wait_ms)
 {
 	struct mtk_apu_hw_ops *hw_ops;
@@ -750,7 +750,7 @@ done:
 	return IRQ_HANDLED;
 }
 
-static int apu_send_ipi(struct platform_device *pdev, u32 id, void *buf,
+static int apu_send_ipi(struct platform_device *pdev, u32 id, const void *buf,
 			unsigned int len, unsigned int wait)
 {
 	struct mtk_apu *apu = platform_get_drvdata(pdev);

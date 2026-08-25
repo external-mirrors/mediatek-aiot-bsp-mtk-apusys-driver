@@ -797,7 +797,7 @@ static int mt8189_apu_top_off(struct device *dev)
 
 #if THERMAL_TEMP_UPDATE
 	if (pwr_data->plat_apu_thermal_timer_func)
-		del_timer_sync(&apu_thermal_timer);
+		timer_delete_sync(&apu_thermal_timer);
 #endif
 
 	mt8189_apu_devfreq_cooling_stop();

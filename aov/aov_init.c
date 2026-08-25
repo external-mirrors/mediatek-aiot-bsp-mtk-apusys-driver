@@ -630,7 +630,7 @@ static int apusys_aov_probe(struct platform_device *pdev)
 	return 0;
 }
 
-static int apusys_aov_remove(struct platform_device *pdev)
+APUSYS_PLATFORM_REMOVE(apusys_aov_remove)
 {
 	struct apusys_aov_ctx *ctx = platform_get_drvdata(pdev);
 

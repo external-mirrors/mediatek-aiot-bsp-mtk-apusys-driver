@@ -35,7 +35,7 @@ static int apu_devfreq_probe(struct platform_device *pdev)
 	return ret;
 }
 
-static int apu_devfreq_remove(struct platform_device *pdev)
+APUSYS_PLATFORM_REMOVE(apu_devfreq_remove)
 {
 	if (pwr_data->plat_apu_devfreq_cooling_stop_monitor)
 		pwr_data->plat_apu_devfreq_cooling_stop_monitor(pdev);

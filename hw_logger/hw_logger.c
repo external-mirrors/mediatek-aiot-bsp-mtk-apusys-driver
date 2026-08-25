@@ -2029,7 +2029,7 @@ remove_procfs:
 	return ret;
 }
 
-static int hw_logger_remove(struct platform_device *pdev)
+APUSYS_PLATFORM_REMOVE(hw_logger_remove)
 {
 	struct device *dev = &pdev->dev;
 

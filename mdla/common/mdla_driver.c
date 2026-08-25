@@ -337,7 +337,7 @@ err:
 	return ret;
 }
 
-static int mdla_remove(struct platform_device *pdev)
+APUSYS_PLATFORM_REMOVE(mdla_remove)
 {
 	int i;
 

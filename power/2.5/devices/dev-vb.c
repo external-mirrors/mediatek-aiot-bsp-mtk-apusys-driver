@@ -413,7 +413,7 @@ out:
 }
 
 
-static int vb_remove(struct platform_device *pdev)
+APUSYS_PLATFORM_REMOVE(vb_remove)
 {
 	struct apu_dev *ad = platform_get_drvdata(pdev);
 

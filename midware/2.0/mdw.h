@@ -275,7 +275,7 @@ struct mdw_device {
 	/* cmd history */
 	uint64_t idle_time_ts;
 	uint64_t predict_cmd_ts[MDW_NUM_PREDICT_CMD];
-	struct min_heap heap;
+	apu_min_heap_u64 heap;
 	atomic_t cmd_running;
 	struct mutex h_mtx;
 

@@ -50,15 +50,37 @@ int apu_config_setup(struct mtk_apu *apu)
 {
 	struct device *dev = apu->dev;
 	unsigned long flags;
+	u64 dma_mask;
 	int ret;
 	u64 timertick;
+
+	/*
+	 * MBOX_HOST_CONFIG_ADDR is 32 bits wide and the uP firmware reads it
+	 * as a 32-bit pointer, so this buffer must stay below 4 GiB even
+	 * though the device otherwise uses the 34-bit SMMU aperture.
+	 */
+	dma_mask = dma_get_mask(dev);
+	ret = dma_set_mask_and_coherent(dev, DMA_BIT_MASK(32));
+	if (ret) {
+		dev_info(dev, "%s: cannot select 32-bit config DMA mask (%d)\n",
+			 __func__, ret);
+		return ret;
+	}
 
 	apu->conf_buf = dma_alloc_coherent(apu->dev, CONFIG_SIZE,
 					&apu->conf_da, GFP_KERNEL);
 
-	if (apu->conf_buf == NULL || apu->conf_da == 0) {
+	ret = dma_set_mask_and_coherent(dev, dma_mask);
+	if (ret) {
+		dev_info(dev, "%s: cannot restore DMA mask (%d)\n", __func__, ret);
+		goto out_free;
+	}
+
+	if (apu->conf_buf == NULL || apu->conf_da == 0 ||
+	    upper_32_bits(apu->conf_da)) {
 		dev_info(dev, "%s: dma_alloc_coherent fail\n", __func__);
-		return -ENOMEM;
+		ret = -ENOMEM;
+		goto out_free;
 	}
 
 	dev_info(dev, "%s: apu->conf_buf = 0x%llx, apu->conf_da = 0x%llx\n",
@@ -109,6 +131,13 @@ int apu_config_setup(struct mtk_apu *apu)
 
 	return 0;
 
+out_free:
+	if (apu->conf_buf) {
+		dma_free_coherent(apu->dev, CONFIG_SIZE, apu->conf_buf,
+				  apu->conf_da);
+		apu->conf_buf = NULL;
+		apu->conf_da = 0;
+	}
 out:
 	return ret;
 }

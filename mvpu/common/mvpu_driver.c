@@ -133,7 +133,7 @@ static int mvpu_probe(struct platform_device *pdev)
 	return 0;
 }
 
-static int mvpu_remove(struct platform_device *pdev)
+APUSYS_PLATFORM_REMOVE(mvpu_remove)
 {
 	struct device *dev = &pdev->dev;
 
@@ -174,5 +174,5 @@ void mvpu_exit(void)
 	platform_driver_unregister(&mvpu_driver);
 }
 
-MODULE_IMPORT_NS(DMA_BUF);
+APU_IMPORT_NS_DMA_BUF;
 

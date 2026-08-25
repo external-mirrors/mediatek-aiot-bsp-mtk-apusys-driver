@@ -18,22 +18,59 @@ export top
 export kernel_top
 
 
+# APUSYS feature set.  The recipe picks it from the machine's SoC.
+#   full - every subsystem this driver carries (MT8171, MT8189/MT8391, MT8366)
+#   mdla - MDLA data path only.  MT8894 exposes neither the MNOC nor the DEVAPC
+#          block, carries no VPU/MVPU/APS engine, drives the SMMU through the
+#          in-tree arm-smmu-v3 driver and logs through hw_logger, so those
+#          subsystems have no ATF or firmware side left to talk to.
+APUSYS_FEATURE_SET ?= full
+ifneq ($(APUSYS_FEATURE_SET),full)
+ccflags-y += -DAPUSYS_FEATURE_SET_MDLA
+endif
+
+# The MediaTek SLBC, peak-power-budget and AEE headers ship with the ALPS
+# kernel but not with every AIoT one.  _compat/ carries stubs for them; enable
+# it only where the kernel does not provide the real headers, otherwise the
+# stubs would shadow them.
+ifeq ($(APUSYS_COMPAT_HEADERS),y)
+ccflags-y += -I$(src)/_compat/
+endif
+
+# Kernels past 6.6 stopped providing these transitively.  Force-including them
+# is a no-op where they already come in through another chain.
+ccflags-y += -include linux/platform_device.h -include linux/dma-buf.h
+ccflags-y += -include linux/dma-heap.h -include linux/of.h
+ccflags-y += -include linux/vmalloc.h
+
+# Kernel API shims.  Force-included so no source file has to ask for it; see
+# the header for what differs between the 6.6 and 7.x kernels this builds on.
+ccflags-y += -include $(top)/include/apusys_kcompat.h
+
 # config
+ifeq ($(APUSYS_FEATURE_SET),full)
 CONFIG_MTK_APUSYS_VPU = y
+else
+CONFIG_MTK_APUSYS_VPU = n
+endif
 CONFIG_MTK_APUSYS_DEBUG = n
 CONFIG_MTK_APUSYS_VPU_DEBUG = n
 #CONFIG_FTRACE = y
 #CONFIG_DEBUG_FS = y
 ifeq ($(CONFIG_DEBUG_FS),y)
 CONFIG_MTK_APUSYS_DEBUG = y
-CONFIG_MTK_APUSYS_VPU_DEBUG = y
+# The VPU tracing objects reference the VPU driver, so they can only be built
+# where the VPU driver itself is.
+CONFIG_MTK_APUSYS_VPU_DEBUG = $(CONFIG_MTK_APUSYS_VPU)
 endif
-EXTRA_CFLAGS += -DCONFIG_MTK_APUSYS_VPU
-#EXTRA_CFLAGS += -DCONFIG_FTRACE
+ifeq ($(CONFIG_MTK_APUSYS_VPU),y)
+ccflags-y += -DCONFIG_MTK_APUSYS_VPU
+endif
+#ccflags-y += -DCONFIG_FTRACE
 ifeq ($(CONFIG_DEBUG_FS),y)
-EXTRA_CFLAGS += -DCONFIG_MTK_APUSYS_DEBUG
-EXTRA_CFLAGS += -DCONFIG_MTK_APUSYS_VPU_DEBUG
-EXTRA_CFLAGS += -DCONFIG_DEBUG_FS
+ccflags-y += -DCONFIG_MTK_APUSYS_DEBUG
+ccflags-y += -DCONFIG_MTK_APUSYS_VPU_DEBUG
+ccflags-y += -DCONFIG_DEBUG_FS
 endif
 
 # assign value
@@ -51,31 +88,31 @@ APUSYS_VERSION_REVISER = 2.0
 obj-m += apusys_np8.o
 
 # common include path
-EXTRA_CFLAGS += -I$(src)/include/
-EXTRA_CFLAGS += -I$(src)/drivers/misc/mediatek/geniezone/public/
+ccflags-y += -I$(src)/include/
+ccflags-y += -I$(src)/drivers/misc/mediatek/geniezone/public/
 # for mtk_sip_svc.h
-EXTRA_CFLAGS += -I$(KERNEL_SRC)/include/linux/soc/mediatek/
+ccflags-y += -I$(KERNEL_SRC)/include/linux/soc/mediatek/
 
-EXTRA_CFLAGS += -I$(KERNEL_SRC)/include/
+ccflags-y += -I$(KERNEL_SRC)/include/
 
-EXTRA_CFLAGS += -I$(KERNEL_SRC)/drivers/misc/mediatek/iommu/
+ccflags-y += -I$(KERNEL_SRC)/drivers/misc/mediatek/iommu/
 
 # core makefile
 apusys_np8-objs += core/apusys_core.o
 
 # middleware makefile
-EXTRA_CFLAGS += -I$(src)/drivers/staging/android/ion
-EXTRA_CFLAGS += -I$(src)/drivers/misc/mediatek/include/
-EXTRA_CFLAGS += -I$(src)/drivers/misc/mediatek/include/mt-plat/
-EXTRA_CFLAGS += -I$(src)/drivers/misc/mediatek/slbc/
-EXTRA_CFLAGS += -I$(src)/debug/
-EXTRA_CFLAGS += -I$(src)/midware/$(APUSYS_VERSION_MIDWARE)/
-EXTRA_CFLAGS += -I$(src)/midware/$(APUSYS_VERSION_MIDWARE)/ap/
-EXTRA_CFLAGS += -I$(src)/midware/$(APUSYS_VERSION_MIDWARE)/ap/sample/
-EXTRA_CFLAGS += -I$(src)/midware/$(APUSYS_VERSION_MIDWARE)/rv/
-EXTRA_CFLAGS += -I$(src)/midware/$(APUSYS_VERSION_MIDWARE)/ext/
-EXTRA_CFLAGS += -I$(src)/midware/$(APUSYS_VERSION_MIDWARE)/cmd/
-EXTRA_CFLAGS += -I$(src)/$(UTIL_DIR)/
+ccflags-y += -I$(src)/drivers/staging/android/ion
+ccflags-y += -I$(src)/drivers/misc/mediatek/include/
+ccflags-y += -I$(src)/drivers/misc/mediatek/include/mt-plat/
+ccflags-y += -I$(src)/drivers/misc/mediatek/slbc/
+ccflags-y += -I$(src)/debug/
+ccflags-y += -I$(src)/midware/$(APUSYS_VERSION_MIDWARE)/
+ccflags-y += -I$(src)/midware/$(APUSYS_VERSION_MIDWARE)/ap/
+ccflags-y += -I$(src)/midware/$(APUSYS_VERSION_MIDWARE)/ap/sample/
+ccflags-y += -I$(src)/midware/$(APUSYS_VERSION_MIDWARE)/rv/
+ccflags-y += -I$(src)/midware/$(APUSYS_VERSION_MIDWARE)/ext/
+ccflags-y += -I$(src)/midware/$(APUSYS_VERSION_MIDWARE)/cmd/
+ccflags-y += -I$(src)/$(UTIL_DIR)/
 
 apusys_np8-objs += midware/$(APUSYS_VERSION_MIDWARE)/mdw_mem_drv.o
 apusys_np8-objs += midware/$(APUSYS_VERSION_MIDWARE)/mdw_mem_rsc.o
@@ -137,7 +174,7 @@ apusys_np8-objs += edma/edma_rv.o
 
 # apu_mem driver makefile
 APU_MEM_ROOT=$(src)/apu_mem
-EXTRA_CFLAGS   += -I$(APU_MEM_ROOT)
+ccflags-y   += -I$(APU_MEM_ROOT)
 apusys_np8-objs += apu_mem/apu_mem_export.o
 
 # reviser driver makefile
@@ -145,9 +182,9 @@ REVISER=$(src)
 REVISER_PLAT=apu_mem/reviser/$(APUSYS_VERSION_REVISER)/platform
 REVISER_COMN=apu_mem/reviser/$(APUSYS_VERSION_REVISER)/common
 
-EXTRA_CFLAGS += -I$(REVISER)/$(REVISER_PLAT)
-EXTRA_CFLAGS += -I$(REVISER)/$(REVISER_COMN)
-EXTRA_CFLAGS += -I$(REVISER)/$(REVISER_PLAT)/v_1_0
+ccflags-y += -I$(REVISER)/$(REVISER_PLAT)
+ccflags-y += -I$(REVISER)/$(REVISER_COMN)
+ccflags-y += -I$(REVISER)/$(REVISER_PLAT)/v_1_0
 
 apusys_np8-objs += $(REVISER_COMN)/reviser_drv.o
 apusys_np8-objs += $(REVISER_COMN)/reviser_dbg.o
@@ -174,8 +211,8 @@ APUMMU_ROOT=$(src)
 APUMMU_PLAT=apu_mem/apummu/platform
 APUMMU_COMN=apu_mem/apummu/common
 
-EXTRA_CFLAGS += -I$(APUMMU_ROOT)/$(APUMMU_PLAT)
-EXTRA_CFLAGS += -I$(APUMMU_ROOT)/$(APUMMU_COMN)
+ccflags-y += -I$(APUMMU_ROOT)/$(APUMMU_PLAT)
+ccflags-y += -I$(APUMMU_ROOT)/$(APUMMU_COMN)
 
 # apummu boot api
 apusys_np8-objs += $(APUMMU_COMN)/apummu_boot.o
@@ -194,11 +231,12 @@ apusys_np8-objs += $(APUMMU_PLAT)/apummu_device.o
 apusys_np8-objs += $(APUMMU_PLAT)/apummu_plat.o
 
 # mnoc makefile
-EXTRA_CFLAGS += -I$(src)/mnoc/$(APUSYS_VERSION_MNOC)/common/
-EXTRA_CFLAGS += -I$(src)/mnoc/$(APUSYS_VERSION_MNOC)/platform/
-EXTRA_CFLAGS += -I$(src)/mnoc/$(APUSYS_VERSION_MNOC)/utilities/
-EXTRA_CFLAGS += -I$(src)/mnoc/$(APUSYS_VERSION_MNOC)/interface/
+ccflags-y += -I$(src)/mnoc/$(APUSYS_VERSION_MNOC)/common/
+ccflags-y += -I$(src)/mnoc/$(APUSYS_VERSION_MNOC)/platform/
+ccflags-y += -I$(src)/mnoc/$(APUSYS_VERSION_MNOC)/utilities/
+ccflags-y += -I$(src)/mnoc/$(APUSYS_VERSION_MNOC)/interface/
 
+ifeq ($(APUSYS_FEATURE_SET),full)
 apusys_np8-objs += mnoc/$(APUSYS_VERSION_MNOC)/common/mnoc_drv.o
 apusys_np8-objs += mnoc/$(APUSYS_VERSION_MNOC)/common/mnoc_pmu.o
 apusys_np8-objs += mnoc/$(APUSYS_VERSION_MNOC)/common/mnoc_tag.o
@@ -209,16 +247,17 @@ apusys_np8-objs += mnoc/$(APUSYS_VERSION_MNOC)/platform/v1_51/mnoc_hw_v1_51.o
 apusys_np8-objs += mnoc/$(APUSYS_VERSION_MNOC)/platform/v1_52/mnoc_hw_v1_52.o
 apusys_np8-objs += mnoc/$(APUSYS_VERSION_MNOC)/utilities/mnoc_util.o
 ifneq (, $(CONFIG_MTK_QOS_FRAMEWORK))
-EXTRA_CFLAGS += -I$(srctree)/drivers/misc/mediatek/qos/
+ccflags-y += -I$(srctree)/drivers/misc/mediatek/qos/
 apusys_np8-objs += mnoc/$(APUSYS_VERSION_MNOC)/common/mnoc_dbg.o
 apusys_np8-objs += mnoc/$(APUSYS_VERSION_MNOC)/common/mnoc_qos.o
 apusys_np8-objs += mnoc/$(APUSYS_VERSION_MNOC)/common/mnoc_qos_sys.o
 endif
+endif
 
 # debug makefile
-EXTRA_CFLAGS += -I$(src)/debug/$(APUSYS_VERSION_DEBUG)/common/
-EXTRA_CFLAGS += -I$(src)/debug/$(APUSYS_VERSION_DEBUG)/interface/
-EXTRA_CFLAGS += -I$(src)/debug/$(APUSYS_VERSION_DEBUG)/platform/
+ccflags-y += -I$(src)/debug/$(APUSYS_VERSION_DEBUG)/common/
+ccflags-y += -I$(src)/debug/$(APUSYS_VERSION_DEBUG)/interface/
+ccflags-y += -I$(src)/debug/$(APUSYS_VERSION_DEBUG)/platform/
 
 ifeq ($(CONFIG_MTK_APUSYS_DEBUG),y)
 apusys_np8-objs += debug/apu_tags.o
@@ -229,30 +268,30 @@ apusys_np8-objs += debug/$(APUSYS_VERSION_DEBUG)/platform/debug_plat_device.o
 apusys_np8-objs += debug/$(APUSYS_VERSION_DEBUG)/platform/debug_platform.o
 endif
 
-EXTRA_CFLAGS += -I$(src)/debug/
-EXTRA_CFLAGS += -I$(src)/include/
-EXTRA_CFLAGS += -I$(src)/midware/$(APUSYS_VERSION_MIDWARE)/
+ccflags-y += -I$(src)/debug/
+ccflags-y += -I$(src)/include/
+ccflags-y += -I$(src)/midware/$(APUSYS_VERSION_MIDWARE)/
 
 apusys_np8-objs += power/2.5/common/apu-tag.o
-EXTRA_CFLAGS += -I$(src)/power/2.5/inc/
-EXTRA_CFLAGS += -I$(src)/power/3.0/inc/
-EXTRA_CFLAGS += -I$(src)/power/3.0/inc/platform/
+ccflags-y += -I$(src)/power/2.5/inc/
+ccflags-y += -I$(src)/power/3.0/inc/
+ccflags-y += -I$(src)/power/3.0/inc/platform/
 obj-m += power/
 
 
 # apusys power budget
-EXTRA_CFLAGS += -I$(src)/drivers/misc/mediatek/pbm/
-EXTRA_CFLAGS += -I$(src)/pbm/
+ccflags-y += -I$(src)/drivers/misc/mediatek/pbm/
+ccflags-y += -I$(src)/pbm/
 apusys_np8-objs += pbm/apu_power_budget.o
 
 # mdla
 MDLA=$(src)
-EXTRA_CFLAGS += -I/$(src)/mdla/
+ccflags-y += -I$(src)/mdla/
 apusys_np8-objs += $(shell cd $(MDLA) && find mdla -name "*.c" | sed 's/\.c/\.o/g')
 
 # vpu
 VPU = vpu/$(APUSYS_VERSION_VPU)
-EXTRA_CFLAGS += -I$(src)/$(VPU)
+ccflags-y += -I$(src)/$(VPU)
 ifeq ($(CONFIG_MTK_APUSYS_VPU_DEBUG),y)
 apusys_np8-objs += $(VPU)/vpu_tag.o
 apusys_np8-objs += $(VPU)/vpu_met.o
@@ -270,12 +309,14 @@ apusys_np8-objs += $(VPU)/vpu_dump.o
 endif
 
 # devapc
+ifeq ($(APUSYS_FEATURE_SET),full)
 apusys_np8-objs += devapc/dapc.o
 apusys_np8-objs += devapc/dapc_cfg.o
+endif
 
 # apusys rv
-EXTRA_CFLAGS += -I$(src)/apusys_rv/
-EXTRA_CFLAGS += -I$(src)/power/
+ccflags-y += -I$(src)/apusys_rv/
+ccflags-y += -I$(src)/power/
 apusys_np8-objs += apusys_rv/apu_config.o
 apusys_np8-objs += apusys_rv/apu_coredump.o
 apusys_np8-objs += apusys_rv/apu_excep.o
@@ -290,58 +331,73 @@ apusys_np8-objs += apusys_rv/apu_regdump.o
 apusys_np8-objs += apusys_rv/apu_debug.o
 apusys_np8-objs += apusys_rv/apusys_rv_tag.o
 apusys_np8-objs += apusys_rv/aov_recovery.o
+ifneq ($(APUSYS_FEATURE_SET),full)
+apusys_np8-objs += apusys_rv/apusys_rv_stubs.o
+endif
 
 ifneq ($(wildcard $(src)/apusys_rv/2.0/mt8171_plat.c),)
-subdir-EXTRA_CFLAGS += -DMT8171_APUSYS_RV_PLAT_DATA
+subdir-ccflags-y += -DMT8171_APUSYS_RV_PLAT_DATA
 apusys_np8-objs += apusys_rv/2.0/mt8171_plat.o
 endif
 ifneq ($(wildcard $(src)/apusys_rv/2.0/mt8189_plat.c),)
-subdir-EXTRA_CFLAGS += -DMT8189_APUSYS_RV_PLAT_DATA
+subdir-ccflags-y += -DMT8189_APUSYS_RV_PLAT_DATA
 apusys_np8-objs += apusys_rv/2.0/mt8189_plat.o
+endif
+ifneq ($(wildcard $(src)/apusys_rv/3.0/mt6991_plat.c),)
+subdir-ccflags-y += -DMT6991_APUSYS_RV_PLAT_DATA
+apusys_np8-objs += apusys_rv/3.0/mt6991_plat.o
 endif
 
 # apusys ce
-EXTRA_CFLAGS += -I$(src)/apusys_ce/
-EXTRA_CFLAGS += -I$(src)/apusys_ce/1.0/
+ccflags-y += -I$(src)/apusys_ce/
+ccflags-y += -I$(src)/apusys_ce/1.0/
 apusys_np8-objs += apusys_ce/apu_ce_excep.o
 apusys_np8-objs += apusys_ce/1.0/apu_ce_excep_v1.o
 
 # ipi
-EXTRA_CFLAGS += -I$(src)/ipi/
-EXTRA_CFLAGS += -I$(src)/drivers/rpmsg/
+ccflags-y += -I$(src)/ipi/
+ccflags-y += -I$(src)/drivers/rpmsg/
 apusys_np8-objs += ipi/mtk_apu_rpmsg.o
 
 # sw logger
-EXTRA_CFLAGS += -I$(src)/sw_logger/
+ccflags-y += -I$(src)/sw_logger/
+ifeq ($(APUSYS_FEATURE_SET),full)
 apusys_np8-objs += sw_logger/sw_logger.o
+endif
 
 # mvpu
-EXTRA_CFLAGS += -I$(src)/mvpu/common/
-EXTRA_CFLAGS += -I$(src)/mvpu/platform/v2/
+ccflags-y += -I$(src)/mvpu/common/
+ccflags-y += -I$(src)/mvpu/platform/v2/
+ifeq ($(APUSYS_FEATURE_SET),full)
 apusys_np8-objs += mvpu/common/mvpu_driver.o
 apusys_np8-objs += mvpu/common/mvpu_plat.o
 apusys_np8-objs += mvpu/common/mvpu_sysfs.o
 apusys_np8-objs += mvpu/common/mvpu_config.o
+endif
 
 
 # aps
-EXTRA_CFLAGS += -I$(src)/aps/
+ccflags-y += -I$(src)/aps/
+ifeq ($(APUSYS_FEATURE_SET),full)
 apusys_np8-objs += aps/aps_driver.o
 apusys_np8-objs += aps/aps_ipi.o
 apusys_np8-objs += aps/aps_sysfs.o
+endif
 
 # hw logger
-EXTRA_CFLAGS += -I$(src)/hw_logger/
+ccflags-y += -I$(src)/hw_logger/
 apusys_np8-objs += hw_logger/hw_logger.o
 
 # sapu
 #obj-$(CONFIG_MTK_APUSYS_SUPPORT) += sapu/
 
 # hw_sema
-EXTRA_CFLAGS += -I$(src)/power/3.0/inc/
+ccflags-y += -I$(src)/power/3.0/inc/
 
 # smmu device driver
+ifeq ($(APUSYS_FEATURE_SET),full)
 apusys_np8-objs += secure_mem/smmu_device.o
+endif
 
 # aov
 ##ccflags-y += -I$(srctree)/drivers/misc/mediatek/apusys/aov

@@ -310,7 +310,7 @@ static int mnoc_resume(struct platform_device *pdev)
 	return 0;
 }
 
-static int mnoc_remove(struct platform_device *pdev)
+APUSYS_PLATFORM_REMOVE(mnoc_remove)
 {
 	struct device_node *node = NULL;
 	struct apu_mnoc *p_mnoc = NULL;

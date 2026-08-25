@@ -36,6 +36,23 @@
 #include "aov_recovery.h"
 #include "apu_loadimage.h"
 
+/*
+ * Second, non-privileged view of the preloaded firmware, for MDLA.
+ *
+ * The uP fetches its firmware as privileged instructions, so the mapping at
+ * APU_SEC_FW_IOVA carries IOMMU_PRIV.  MDLA runs the same image, but its CDMA
+ * copies MainCode into the core-local TCM as unprivileged data, and an
+ * ARM stage-1 entry cannot be both privileged-only and unprivileged-readable.
+ * Map the same physical range a second time without IOMMU_PRIV and let MDLA
+ * use that view; the uP keeps the privileged one.
+ *
+ * The alias sits inside the APUMMU identity window (EVA 0-128 MiB) and outside
+ * every APU DMA range, so no allocator can hand it out.  The uP derives the
+ * same offset in ammu_get_MDLA_maincode_eva_base(); the two must agree.
+ */
+#define APU_MDLA_FW_ALIAS_IOVA	(0x2000000UL)
+
+
 struct mtk_apu *g_apu_struct;
 uint32_t g_apu_log;
 
@@ -165,8 +182,12 @@ static void apu_dram_boot_remove(struct mtk_apu *apu)
 		return;
 
 	if (apu->platdata->flags & F_PRELOAD_FIRMWARE) {
-		if (domain != NULL)
-			iommu_unmap(domain, APU_SEC_FW_IOVA, apu->apusys_sec_mem_size);
+		if (domain != NULL) {
+			iommu_unmap(domain, APU_SEC_FW_IOVA,
+				    apu->apusys_sec_mem_size);
+			iommu_unmap(domain, APU_MDLA_FW_ALIAS_IOVA,
+				    apu->apusys_sec_mem_size);
+		}
 	} else if ((apu->platdata->flags & F_BYPASS_IOMMU) == 0)
 		if (domain != NULL)
 			iommu_unmap(domain, iova, apu->up_code_buf_sz);
@@ -215,6 +236,17 @@ static int apu_dram_boot_init(struct mtk_apu *apu)
 
 		if (ret) {
 			dev_info(dev, "%s: iommu_map fail(%d)\n", __func__, ret);
+			return ret;
+		}
+
+		ret = iommu_map(domain, APU_MDLA_FW_ALIAS_IOVA,
+				apu->apusys_sec_mem_start, apu->apusys_sec_mem_size,
+				IOMMU_READ | IOMMU_WRITE, GFP_KERNEL);
+		if (ret) {
+			dev_info(dev, "%s: mdla fw alias iommu_map fail: %d\n",
+				__func__, ret);
+			iommu_unmap(domain, APU_SEC_FW_IOVA,
+				    apu->apusys_sec_mem_size);
 			return ret;
 		}
 
@@ -281,10 +313,6 @@ static int apu_probe(struct platform_device *pdev)
 {
 	struct device *dev = &pdev->dev;
 	struct device_node *np = dev->of_node;
-#if 0
-	struct device_node *apusys_sec_mem_node,
-		*apusys_aee_coredump_mem_node;
-#endif
 	struct rproc *rproc;
 	struct mtk_apu *apu;
 	struct mtk_apu_platdata *data;
@@ -358,62 +386,18 @@ static int apu_probe(struct platform_device *pdev)
 	apu->up_code_buf_sz = up_code_buf_sz;
 
 	if (apu->platdata->flags & F_PRELOAD_FIRMWARE) {
-#if 1
-		dev_info(dev, "apu_load_get_mem_info\n");
-		apu_load_get_mem_info(apu);
-#else
-		/* prevent MPU violation when F_SECURE_BOOT is enabled */
-		if ((apu->platdata->flags & F_SECURE_BOOT) == 0) {
-			apusys_sec_mem_node = of_find_compatible_node(NULL, NULL,
-				"mediatek,apu_apusys-rv_secure");
-			if (!apusys_sec_mem_node) {
-				apu_drv_debug("DT,mediatek,apu_apusys-rv_secure not found\n");
-				ret = -EINVAL;
-				goto out_free_rproc;
-			}
-			of_property_read_u64_index(apusys_sec_mem_node, "reg", 0,
-				&(apu->apusys_sec_mem_start));
-			of_property_read_u64_index(apusys_sec_mem_node, "reg", 1,
-				&(apu->apusys_sec_mem_size));
-			apu_drv_debug("%s: start = 0x%llx, size = 0x%llx\n",
-				apusys_sec_mem_node->full_name, apu->apusys_sec_mem_start,
-				apu->apusys_sec_mem_size);
-			apu->apu_sec_mem_base = memremap(apu->apusys_sec_mem_start,
-				apu->apusys_sec_mem_size, MEMREMAP_WC);
-
-			apu->apusys_sec_info = (struct apusys_secure_info_t *)
-				(apu->apu_sec_mem_base + up_code_buf_sz);
-
-			apu_drv_debug("up_fw_ofs = 0x%x, up_fw_sz = 0x%x\n",
-				apu->apusys_sec_info->up_fw_ofs,
-				apu->apusys_sec_info->up_fw_sz);
-
-			apu_drv_debug("up_xfile_ofs = 0x%x, up_xfile_sz = 0x%x\n",
-				apu->apusys_sec_info->up_xfile_ofs,
-				apu->apusys_sec_info->up_xfile_sz);
-		}
-
-		apusys_aee_coredump_mem_node = of_find_compatible_node(NULL, NULL,
-			"mediatek,apu_apusys-rv_aee-coredump");
-		if (!apusys_aee_coredump_mem_node) {
-			dev_info(dev, "DT,mediatek,apu_apusys-rv_aee-coredump not found\n");
-			ret = -EINVAL;
+		/*
+		 * With kernel load the firmware region is described by a
+		 * single memory-region phandle and carved up by the loader,
+		 * so query it there rather than looking for the per-purpose
+		 * DT nodes the LK-load flow relies on.
+		 */
+		ret = apu_load_get_mem_info(apu);
+		if (ret) {
+			dev_info(dev, "%s: apu_load_get_mem_info fail: %d\n",
+				__func__, ret);
 			goto out_free_rproc;
 		}
-		of_property_read_u64_index(apusys_aee_coredump_mem_node, "reg", 0,
-			&(apu->apusys_aee_coredump_mem_start));
-		of_property_read_u64_index(apusys_aee_coredump_mem_node, "reg", 1,
-			&(apu->apusys_aee_coredump_mem_size));
-		apu_drv_debug("%s: start = 0x%llx, size = 0x%llx\n",
-			apusys_aee_coredump_mem_node->full_name,
-			apu->apusys_aee_coredump_mem_start,
-			apu->apusys_aee_coredump_mem_size);
-		apu->apu_aee_coredump_mem_base =
-			memremap(apu->apusys_aee_coredump_mem_start,
-				apu->apusys_aee_coredump_mem_size, MEMREMAP_WC);
-		apu->apusys_aee_coredump_info = (struct apusys_aee_coredump_info_t *)
-			apu->apu_aee_coredump_mem_base;
-#endif
 	}
 
 	if ((data->flags & F_FAST_ON_OFF) == 0) {
@@ -525,10 +509,6 @@ static int apu_probe(struct platform_device *pdev)
 		goto remove_apu_excep;
 	}
 
-	/* to avoid running state being changed through rproc sysfs/debugfs */
-	if ((data->flags & F_PRELOAD_FIRMWARE) && (data->flags & F_AUTO_BOOT))
-		rproc->state = RPROC_OFFLINE;
-
 	if ((data->flags & F_FAST_ON_OFF) == 0) {
 		pm_runtime_put_sync(&pdev->dev);
 		if (data->flags & F_AUTO_BOOT && ((data->flags & F_APUSYS_ENHANCED_PWR_FLOW) == 0))
@@ -591,7 +571,7 @@ out_free_rproc:
 	return ret;
 }
 
-static int apu_remove(struct platform_device *pdev)
+APUSYS_PLATFORM_REMOVE(apu_remove)
 {
 	struct mtk_apu *apu = platform_get_drvdata(pdev);
 	struct mtk_apu_hw_ops *hw_ops = &apu->platdata->ops;

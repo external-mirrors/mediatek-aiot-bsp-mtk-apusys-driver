@@ -593,7 +593,7 @@ free_node:
 	return ret;
 }
 
-static int reviser_remove(struct platform_device *pdev)
+APUSYS_PLATFORM_REMOVE(reviser_remove)
 {
 	struct reviser_dev_info *rdv = platform_get_drvdata(pdev);
 

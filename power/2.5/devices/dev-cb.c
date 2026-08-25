@@ -148,7 +148,7 @@ free_ad:
 }
 
 
-static int apu_cb_remove(struct platform_device *pdev)
+APUSYS_PLATFORM_REMOVE(apu_cb_remove)
 {
 	struct apu_dev *ad = platform_get_drvdata(pdev);
 

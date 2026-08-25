@@ -206,7 +206,7 @@ out:
 	return ret;
 }
 
-static int mdw_platform_remove(struct platform_device *pdev)
+APUSYS_PLATFORM_REMOVE(mdw_platform_remove)
 {
 	struct mdw_device *mdev = platform_get_drvdata(pdev);
 

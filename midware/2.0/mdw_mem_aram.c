@@ -301,4 +301,4 @@ free_aram:
 out:
 	return ret;
 }
-MODULE_IMPORT_NS(DMA_BUF);
+APU_IMPORT_NS_DMA_BUF;
