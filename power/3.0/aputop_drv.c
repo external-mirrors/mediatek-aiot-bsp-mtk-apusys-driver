@@ -195,6 +195,7 @@ static int apu_top_suspend_prepare(struct device *dev)
 static const struct of_device_id of_match_apu_top[] = {
 	{ .compatible = "mt8171,apu_top_3", .data = &mt8171_plat_data},
 	{ .compatible = "mt8189,apu_top_3", .data = &mt8189_plat_data},
+	{ .compatible = "mt6991,apu_top_3", .data = &mt6991_plat_data},
 	{ /* end of list */},
 };
 

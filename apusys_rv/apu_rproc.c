@@ -608,6 +608,7 @@ APUSYS_PLATFORM_REMOVE(apu_remove)
 static const struct of_device_id mtk_apu_of_match[] = {
 	{ .compatible = "mediatek,mt8171-apusys_rv", .data = &mt8171_platdata},
 	{ .compatible = "mediatek,mt8189-apusys_rv", .data = &mt8189_platdata},
+	{ .compatible = "mediatek,mt6991-apusys_rv", .data = &mt6991_platdata},
 	{},
 };
 

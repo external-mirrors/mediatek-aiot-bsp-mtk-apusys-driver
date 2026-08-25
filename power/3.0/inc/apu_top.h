@@ -96,6 +96,7 @@ struct apupwr_dbg {
 extern int fpga_type;
 extern const struct apupwr_plat_data mt8171_plat_data;
 extern const struct apupwr_plat_data mt8189_plat_data;
+extern const struct apupwr_plat_data mt6991_plat_data;
 
 static inline void apu_writel(const unsigned int val,
 		void __force __iomem *regs)
