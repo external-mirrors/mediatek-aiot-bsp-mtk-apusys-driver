@@ -577,6 +577,16 @@ int mvpu25_update_hash_pool(void *session,
 #endif
 
 	hash_pool[session_id]->dma_heap[hash_id] = dma_heap_find("mtk_mm");
+	if (!hash_pool[session_id]->dma_heap[hash_id]) {
+		/*
+		 * "mtk_mm" only exists on ALPS kernels.  The pool is plain
+		 * kernel memory that has to be vmap-able and dma-mappable to
+		 * the MVPU device, which the upstream system heap also is --
+		 * its sglist maps to one contiguous IOVA through the APU SMMU,
+		 * which is what hash_base_iova below assumes.
+		 */
+		hash_pool[session_id]->dma_heap[hash_id] = dma_heap_find("system");
+	}
 
 	if (!hash_pool[session_id]->dma_heap[hash_id]) {
 		pr_info("[MVPU][Sec] heap find fail\n");

@@ -52,7 +52,8 @@ void apu_power_top_off_np8(void);
 /*
  * APUSYS_FEATURE_SET_MDLA comes from the Makefile and marks a build that
  * carries the MDLA data path only; the subsystems it leaves out are not
- * linked in, so their entry points must go with them.
+ * linked in, so their entry points must go with them.  APUSYS_MVPU is a
+ * separate switch: MT8894 wants the mdla set but keeps MVPU.
  */
 
 /*
@@ -85,8 +86,10 @@ static int (*apusys_init_func[])(struct apusys_core_info *) = {
 #if IS_ENABLED(CONFIG_MTK_APUSYS_DEBUG)
 	debug_init,
 #endif
-#ifndef APUSYS_FEATURE_SET_MDLA
+#ifdef APUSYS_MVPU
 	mvpu_init,
+#endif
+#ifndef APUSYS_FEATURE_SET_MDLA
 	apu_smmu_device_init,
 #endif
 	apu_pbm_drv_init,
@@ -102,11 +105,13 @@ static void (*apusys_exit_func[])(void) = {
 	apu_pbm_drv_exit,
 #ifndef APUSYS_FEATURE_SET_MDLA
 	apu_smmu_device_exit,
+#endif
 	/*
 	 * mvpu_exit() used to sit under CONFIG_MTK_APUSYS_DEBUG, so mvpu_init()
 	 * ran without a matching exit whenever that was off.  It belongs with
 	 * mvpu_init(), which is what gates whether mvpu is linked in at all.
 	 */
+#ifdef APUSYS_MVPU
 	mvpu_exit,
 #endif
 #if IS_ENABLED(CONFIG_MTK_APUSYS_DEBUG)

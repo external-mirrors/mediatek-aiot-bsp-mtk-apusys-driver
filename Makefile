@@ -21,12 +21,25 @@ export kernel_top
 # APUSYS feature set.  The recipe picks it from the machine's SoC.
 #   full - every subsystem this driver carries (MT8171, MT8189/MT8391, MT8366)
 #   mdla - MDLA data path only.  MT8894 exposes neither the MNOC nor the DEVAPC
-#          block, carries no VPU/MVPU/APS engine, drives the SMMU through the
+#          block, carries no VPU/APS engine, drives the SMMU through the
 #          in-tree arm-smmu-v3 driver and logs through hw_logger, so those
 #          subsystems have no ATF or firmware side left to talk to.
 APUSYS_FEATURE_SET ?= full
 ifneq ($(APUSYS_FEATURE_SET),full)
 ccflags-y += -DAPUSYS_FEATURE_SET_MDLA
+endif
+
+# MVPU is orthogonal to the feature set above: MT8894 needs the mdla set but
+# its uP firmware does advertise MVPU (handshake dev_bmp bit 6), so it has to
+# be switchable back on.  Only the v2.5 platform data is built -- mt6991, and
+# therefore MT8894, is MVPU 2.5a.
+ifeq ($(APUSYS_FEATURE_SET),full)
+APUSYS_MVPU ?= y
+else
+APUSYS_MVPU ?= n
+endif
+ifeq ($(APUSYS_MVPU),y)
+ccflags-y += -DAPUSYS_MVPU
 endif
 
 # The MediaTek SLBC, peak-power-budget and AEE headers ship with the ALPS
@@ -368,11 +381,21 @@ endif
 # mvpu
 ccflags-y += -I$(src)/mvpu/common/
 ccflags-y += -I$(src)/mvpu/platform/v2/
-ifeq ($(APUSYS_FEATURE_SET),full)
+ifeq ($(APUSYS_MVPU),y)
+ccflags-y += -I$(src)/mvpu/platform/v2/2.5/
+# mvpu_plat.c only emits the tentative platdata definitions for the versions
+# that are *not* linked in; without this the mt6991 platdata would resolve to
+# a zeroed common symbol and ->ops would be NULL.
+subdir-ccflags-y += -DMVPU_V25_PLAT_DATA
 apusys_np8-objs += mvpu/common/mvpu_driver.o
 apusys_np8-objs += mvpu/common/mvpu_plat.o
 apusys_np8-objs += mvpu/common/mvpu_sysfs.o
 apusys_np8-objs += mvpu/common/mvpu_config.o
+apusys_np8-objs += mvpu/platform/v2/2.5/mvpu25_platdata.o
+apusys_np8-objs += mvpu/platform/v2/2.5/mvpu25_ipi.o
+apusys_np8-objs += mvpu/platform/v2/2.5/mvpu25_handler.o
+apusys_np8-objs += mvpu/platform/v2/2.5/mvpu25_sec.o
+apusys_np8-objs += mvpu/platform/v2/2.5/mvpu25_valid.o
 endif
 
 

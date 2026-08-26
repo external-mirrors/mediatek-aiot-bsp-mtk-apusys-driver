@@ -10,20 +10,28 @@
 
 #include "mvpu_plat.h"
 
+/*
+ * mvpu_of_match below names every SoC, so each platdata symbol has to exist
+ * even when its platform directory is not built.  The tentative definitions
+ * cover exactly the versions that are absent -- grouped per version, because
+ * gating them on "neither 2.0 nor 2.5 is built" left the 2.5 SoCs resolving to
+ * zeroed common symbols (NULL ->ops) in a 2.5-only build.
+ */
 #ifndef MVPU_V20_PLAT_DATA
-#ifndef MVPU_V25_PLAT_DATA
 struct mvpu_platdata mvpu_mt6879_platdata;
 struct mvpu_platdata mvpu_mt6886_platdata;
 struct mvpu_platdata mvpu_mt6895_platdata;
-struct mvpu_platdata mvpu_mt6897_platdata;
-struct mvpu_platdata mvpu_mt6899_platdata;
 struct mvpu_platdata mvpu_mt6983_platdata;
 struct mvpu_platdata mvpu_mt6985_platdata;
+struct mvpu_platdata mvpu_mt8139_platdata;
+#endif // MVPU_V20_PLAT_DATA
+
+#ifndef MVPU_V25_PLAT_DATA
+struct mvpu_platdata mvpu_mt6897_platdata;
+struct mvpu_platdata mvpu_mt6899_platdata;
 struct mvpu_platdata mvpu_mt6989_platdata;
 struct mvpu_platdata mvpu_mt6991_platdata;
-struct mvpu_platdata mvpu_mt8139_platdata;
 #endif // MVPU_V25_PLAT_DATA
-#endif // MVPU_V20_PLAT_DATA
 
 struct mvpu_platdata *g_mvpu_platdata;
 
