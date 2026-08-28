@@ -107,7 +107,7 @@ int mdla_plat_init(struct platform_device *pdev)
 		sw_preemption_en = false;
 
 	if (micro_p_en) {
-		if (dma_set_mask_and_coherent(dev, DMA_BIT_MASK(34)))
+		if (dma_set_mask_and_coherent(dev, DMA_BIT_MASK(32)))
 			dev_info(dev, "MDLA: set DMA mask failed\n");
 	}
 

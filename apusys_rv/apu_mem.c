@@ -18,7 +18,7 @@ int apu_mem_init(struct mtk_apu *apu)
 	int ret;
 
 	if ((apu->platdata->flags & F_BYPASS_IOMMU) == 0) {
-		ret = dma_set_mask_and_coherent(dev, DMA_BIT_MASK(34));
+		ret = dma_set_mask_and_coherent(dev, DMA_BIT_MASK(32));
 		if (ret) {
 			dev_info(dev, "%s: dma_set_mask_and_coherent fail(%d)\n", __func__, ret);
 			return -ENOMEM;

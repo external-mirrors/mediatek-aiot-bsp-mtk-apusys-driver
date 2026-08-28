@@ -167,7 +167,7 @@ static int hw_logger_buf_alloc(struct device *dev)
 	struct arm_smccc_res smc_res;
 	int ret = 0;
 
-	ret = dma_set_coherent_mask(dev, DMA_BIT_MASK(64));
+	ret = dma_set_coherent_mask(dev, DMA_BIT_MASK(32));
 	if (ret) {
 		HWLOGR_ERR("dma_set_coherent_mask fail (%d)\n", ret);
 		ret = -ENOMEM;
