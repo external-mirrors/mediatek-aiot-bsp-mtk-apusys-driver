@@ -13,6 +13,8 @@
 #include <linux/uaccess.h>
 #include <linux/of_irq.h>
 #include <linux/of_device.h>
+/* of_find_device_by_node(): of_device.h no longer pulls this in past 6.6. */
+#include <linux/of_platform.h>
 
 /* internal headers */
 #include "vpu_cfg.h"

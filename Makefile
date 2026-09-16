@@ -54,7 +54,7 @@ endif
 # is a no-op where they already come in through another chain.
 ccflags-y += -include linux/platform_device.h -include linux/dma-buf.h
 ccflags-y += -include linux/dma-heap.h -include linux/of.h
-ccflags-y += -include linux/vmalloc.h
+ccflags-y += -include linux/vmalloc.h -include linux/string.h
 
 # Kernel API shims.  Force-included so no source file has to ask for it; see
 # the header for what differs between the 6.6 and 7.x kernels this builds on.
