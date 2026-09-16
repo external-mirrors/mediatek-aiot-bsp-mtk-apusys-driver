@@ -13,7 +13,7 @@
 #include <linux/time64.h>
 #include <linux/uaccess.h>
 
-#if IS_ENABLED(CONFIG_MTK_PEAK_POWER_BUDGET)
+#if 0 //Eric+
 #include "mtk_peak_power_budget.h"
 #endif
 #if IS_ENABLED(CONFIG_MTK_AEE_FEATURE)
@@ -139,9 +139,7 @@ static int soc_pbm_request(int budget)
 	uint32_t curr_us = 0;
 #endif
 	soc_apu_budget = budget;
-#if IS_ENABLED(CONFIG_MTK_PEAK_POWER_BUDGET)
-	kicker_ppb_request_power(KR_APU, budget);
-#endif
+	//kicker_ppb_request_power(KR_APU, budget);
 
 #if UPDATE_APU_MBOX
 	t = sched_clock();
