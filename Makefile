@@ -18,30 +18,6 @@ export top
 export kernel_top
 
 
-# APUSYS feature set.  The recipe picks it from the machine's SoC.
-#   full - every subsystem this driver carries (MT8171, MT8189/MT8391, MT8366)
-#   mdla - MDLA data path only.  MT8894 exposes neither the MNOC nor the DEVAPC
-#          block, carries no VPU/APS engine, drives the SMMU through the
-#          in-tree arm-smmu-v3 driver and logs through hw_logger, so those
-#          subsystems have no ATF or firmware side left to talk to.
-APUSYS_FEATURE_SET ?= full
-ifneq ($(APUSYS_FEATURE_SET),full)
-ccflags-y += -DAPUSYS_FEATURE_SET_MDLA
-endif
-
-# MVPU is orthogonal to the feature set above: MT8894 needs the mdla set but
-# its uP firmware does advertise MVPU (handshake dev_bmp bit 6), so it has to
-# be switchable back on.  Only the v2.5 platform data is built -- mt6991, and
-# therefore MT8894, is MVPU 2.5a.
-ifeq ($(APUSYS_FEATURE_SET),full)
-APUSYS_MVPU ?= y
-else
-APUSYS_MVPU ?= n
-endif
-ifeq ($(APUSYS_MVPU),y)
-ccflags-y += -DAPUSYS_MVPU
-endif
-
 # The MediaTek SLBC, peak-power-budget and AEE headers ship with the ALPS
 # kernel but not with every AIoT one.  _compat/ carries stubs for them; enable
 # it only where the kernel does not provide the real headers, otherwise the
@@ -61,24 +37,16 @@ ccflags-y += -include linux/vmalloc.h -include linux/string.h
 ccflags-y += -include $(top)/include/apusys_kcompat.h
 
 # config
-ifeq ($(APUSYS_FEATURE_SET),full)
 CONFIG_MTK_APUSYS_VPU = y
-else
-CONFIG_MTK_APUSYS_VPU = n
-endif
 CONFIG_MTK_APUSYS_DEBUG = n
 CONFIG_MTK_APUSYS_VPU_DEBUG = n
 #CONFIG_FTRACE = y
 #CONFIG_DEBUG_FS = y
 ifeq ($(CONFIG_DEBUG_FS),y)
 CONFIG_MTK_APUSYS_DEBUG = y
-# The VPU tracing objects reference the VPU driver, so they can only be built
-# where the VPU driver itself is.
-CONFIG_MTK_APUSYS_VPU_DEBUG = $(CONFIG_MTK_APUSYS_VPU)
+CONFIG_MTK_APUSYS_VPU_DEBUG = y
 endif
-ifeq ($(CONFIG_MTK_APUSYS_VPU),y)
 ccflags-y += -DCONFIG_MTK_APUSYS_VPU
-endif
 #ccflags-y += -DCONFIG_FTRACE
 ifeq ($(CONFIG_DEBUG_FS),y)
 ccflags-y += -DCONFIG_MTK_APUSYS_DEBUG
@@ -248,8 +216,6 @@ ccflags-y += -I$(src)/mnoc/$(APUSYS_VERSION_MNOC)/common/
 ccflags-y += -I$(src)/mnoc/$(APUSYS_VERSION_MNOC)/platform/
 ccflags-y += -I$(src)/mnoc/$(APUSYS_VERSION_MNOC)/utilities/
 ccflags-y += -I$(src)/mnoc/$(APUSYS_VERSION_MNOC)/interface/
-
-ifeq ($(APUSYS_FEATURE_SET),full)
 apusys_np8-objs += mnoc/$(APUSYS_VERSION_MNOC)/common/mnoc_drv.o
 apusys_np8-objs += mnoc/$(APUSYS_VERSION_MNOC)/common/mnoc_pmu.o
 apusys_np8-objs += mnoc/$(APUSYS_VERSION_MNOC)/common/mnoc_tag.o
@@ -264,7 +230,6 @@ ccflags-y += -I$(srctree)/drivers/misc/mediatek/qos/
 apusys_np8-objs += mnoc/$(APUSYS_VERSION_MNOC)/common/mnoc_dbg.o
 apusys_np8-objs += mnoc/$(APUSYS_VERSION_MNOC)/common/mnoc_qos.o
 apusys_np8-objs += mnoc/$(APUSYS_VERSION_MNOC)/common/mnoc_qos_sys.o
-endif
 endif
 
 # debug makefile
@@ -322,10 +287,8 @@ apusys_np8-objs += $(VPU)/vpu_dump.o
 endif
 
 # devapc
-ifeq ($(APUSYS_FEATURE_SET),full)
 apusys_np8-objs += devapc/dapc.o
 apusys_np8-objs += devapc/dapc_cfg.o
-endif
 
 # apusys rv
 ccflags-y += -I$(src)/apusys_rv/
@@ -344,9 +307,6 @@ apusys_np8-objs += apusys_rv/apu_regdump.o
 apusys_np8-objs += apusys_rv/apu_debug.o
 apusys_np8-objs += apusys_rv/apusys_rv_tag.o
 apusys_np8-objs += apusys_rv/aov_recovery.o
-ifneq ($(APUSYS_FEATURE_SET),full)
-apusys_np8-objs += apusys_rv/apusys_rv_stubs.o
-endif
 
 ifneq ($(wildcard $(src)/apusys_rv/2.0/mt8171_plat.c),)
 subdir-ccflags-y += -DMT8171_APUSYS_RV_PLAT_DATA
@@ -374,14 +334,13 @@ apusys_np8-objs += ipi/mtk_apu_rpmsg.o
 
 # sw logger
 ccflags-y += -I$(src)/sw_logger/
-ifeq ($(APUSYS_FEATURE_SET),full)
 apusys_np8-objs += sw_logger/sw_logger.o
-endif
 
 # mvpu
 ccflags-y += -I$(src)/mvpu/common/
 ccflags-y += -I$(src)/mvpu/platform/v2/
-ifeq ($(APUSYS_MVPU),y)
+# Only the v2.5 platform data is built: mt6991, and therefore MT8894, is
+# MVPU 2.5a.
 ccflags-y += -I$(src)/mvpu/platform/v2/2.5/
 # mvpu_plat.c only emits the tentative platdata definitions for the versions
 # that are *not* linked in; without this the mt6991 platdata would resolve to
@@ -396,16 +355,13 @@ apusys_np8-objs += mvpu/platform/v2/2.5/mvpu25_ipi.o
 apusys_np8-objs += mvpu/platform/v2/2.5/mvpu25_handler.o
 apusys_np8-objs += mvpu/platform/v2/2.5/mvpu25_sec.o
 apusys_np8-objs += mvpu/platform/v2/2.5/mvpu25_valid.o
-endif
 
 
 # aps
 ccflags-y += -I$(src)/aps/
-ifeq ($(APUSYS_FEATURE_SET),full)
 apusys_np8-objs += aps/aps_driver.o
 apusys_np8-objs += aps/aps_ipi.o
 apusys_np8-objs += aps/aps_sysfs.o
-endif
 
 # hw logger
 ccflags-y += -I$(src)/hw_logger/
@@ -418,9 +374,7 @@ apusys_np8-objs += hw_logger/hw_logger.o
 ccflags-y += -I$(src)/power/3.0/inc/
 
 # smmu device driver
-ifeq ($(APUSYS_FEATURE_SET),full)
 apusys_np8-objs += secure_mem/smmu_device.o
-endif
 
 # aov
 ##ccflags-y += -I$(srctree)/drivers/misc/mediatek/apusys/aov
