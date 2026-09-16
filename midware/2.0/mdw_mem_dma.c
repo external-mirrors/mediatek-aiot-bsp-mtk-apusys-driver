@@ -367,10 +367,6 @@ int mdw_mem_dma_alloc(struct mdw_mem *mem)
 	DEFINE_DMA_BUF_EXPORT_INFO(exp_info);
 	struct device *dev;
 	void *kva;
-	/*
-	 * The generic system heap has no uncached variant, so buffers are
-	 * always mapped uncached and F_MDW_MEM_CACHEABLE cannot be honoured.
-	 */
 	bool uncached = true;
 
 	/* alloc mdw dma-buf container */
@@ -397,6 +393,11 @@ int mdw_mem_dma_alloc(struct mdw_mem *mem)
 			mdw_mem_debug("code %llx dev %s\n",
 				mem->flags, dev_name(dev));
 	}
+	if (mem->flags & F_MDW_MEM_CACHEABLE)
+		uncached = false;
+	else
+		uncached = true;
+
 	if (!dev) {
 		mdw_drv_err("dev invalid\n");
 		ret = -ENOMEM;
