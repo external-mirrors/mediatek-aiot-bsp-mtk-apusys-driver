@@ -5,9 +5,6 @@ ccflags-y += -I$(top)/drivers/misc/mediatek/include
 ccflags-y += -I$(top)/debug/
 # for mtk_sip_svc.h
 ccflags-y += -I$(kernel_top)/include/linux/soc/mediatek/
-ifeq ($(APUSYS_COMPAT_HEADERS),y)
-ccflags-y += -I$(top)/_compat/
-endif
 ccflags-y += -include linux/platform_device.h -include linux/of.h
 
 # Kernel API shims.  Force-included so no source file has to ask for it; see

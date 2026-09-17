@@ -17,15 +17,6 @@ kernel_top := $(KERNEL_SRC)
 export top
 export kernel_top
 
-
-# The MediaTek SLBC, peak-power-budget and AEE headers ship with the ALPS
-# kernel but not with every AIoT one.  _compat/ carries stubs for them; enable
-# it only where the kernel does not provide the real headers, otherwise the
-# stubs would shadow them.
-ifeq ($(APUSYS_COMPAT_HEADERS),y)
-ccflags-y += -I$(src)/_compat/
-endif
-
 # Kernels past 6.6 stopped providing these transitively.  Force-including them
 # is a no-op where they already come in through another chain.
 ccflags-y += -include linux/platform_device.h -include linux/dma-buf.h

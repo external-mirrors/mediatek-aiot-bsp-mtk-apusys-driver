@@ -15,7 +15,9 @@
 #include <linux/workqueue.h>
 #include <linux/seq_file.h>
 
+#if IS_ENABLED(CONFIG_MTK_AEE_FEATURE)
 #include "mt-plat/aee.h"
+#endif
 
 #include "apusys_rv_trace.h"
 
