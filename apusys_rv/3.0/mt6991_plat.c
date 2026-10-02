@@ -1171,8 +1171,9 @@ static int mt6991_rproc_exit(struct mtk_apu *apu)
 }
 
 const struct mtk_apu_platdata mt6991_platdata = {
-	.flags		= F_AUTO_BOOT | F_FAST_ON_OFF | F_BRINGUP | F_SMMU_SUPPORT |
-					F_PRELOAD_FIRMWARE,
+	.flags		= F_AUTO_BOOT | F_FAST_ON_OFF | F_APU_IPI_UT_SUPPORT |
+					F_TCM_WA | F_SMMU_SUPPORT | F_APUSYS_RV_TAG_SUPPORT |
+					F_INFRA_WA | F_PRELOAD_FIRMWARE,
 	.ops		= {
 		.init	= mt6991_rproc_init,
 		.exit	= mt6991_rproc_exit,
