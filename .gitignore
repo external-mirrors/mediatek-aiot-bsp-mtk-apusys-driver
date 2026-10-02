@@ -1,0 +1,17 @@
+# ------------------------------------------------------------------
+# Kernel driver build artifacts
+# ------------------------------------------------------------------
+# .cmd files generated for each source file
+*.cmd
+
+# Object files, kernel modules and symbol files
+*.o
+*.ko
+*.symvers
+
+# Module build artefacts
+*order
+*.mod
+*.mod.c
+
+# -----------------------------------------------------------------
