@@ -13,6 +13,10 @@ ccflags-y += -include $(top)/include/apusys_kcompat.h
 ccflags-y += -I$(kernel_top)/drivers/devfreq/
 ccflags-y += -DCONFIG_MTK_APUSYS_APPEND_IOMMU_PAGE_TBL=1
 
+ifeq ($(APU_SMMU_SUPPORT),y)
+ccflags-y += -DAPU_SMMU_SUPPORT
+endif
+
 # apusys power driver v2.5
 ccflags-y += -I$(top)/include/
 ccflags-y += -I$(top)/power/2.5/inc/

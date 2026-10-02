@@ -15,14 +15,16 @@
 #define ROUNDUP(a, b) (((a) + ((b)-1)) & ~((b)-1))
 
 #define APUSYS_MEM_ALIGN		(0x10000)	/* 64K (minimal size for EMI MPU) */
-#define APUSYS_MEM_IOVA_ALIGN	(0x100000)	/* 1M (for secure iova mapping) */
 #define APUSYS_AEE_COREDUMP_MEM_ALIGN 0x10000  /* 64K (minimal size for EMI MPU) */
 #define APUSYS_IOVA_PAGE		(0x4000)	/* secure iova page table size*/
 
-#ifdef APU_SMMU_SUPPORT /*Not define in MT6897*/
+#ifdef APU_SMMU_SUPPORT
 #define APUSYS_SEC_MEM_ALIGN 0x200000   /* 2M (for SMMU stage 2 mapping alignment) */
+/* BL31's mtk_iommu_linear_secure_map() rejects a PA not aligned to 2M blocks */
+#define APUSYS_MEM_IOVA_ALIGN	(0x200000)	/* 2M (for secure iova mapping) */
 #else
 #define APUSYS_SEC_MEM_ALIGN 0x100000   /* 1M (for secure IOMMU IOVA mapping alignment) */
+#define APUSYS_MEM_IOVA_ALIGN	(0x100000)	/* 1M (for secure iova mapping) */
 #endif /* APU_SMMU_SUPPORT */
 
 #define APUSYS_IMG_SIZE	(0x300000) /* 3M //platform/mediatek/mt6897/include/platform/apusys_rv_plat.h/*/
