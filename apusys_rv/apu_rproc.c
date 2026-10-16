@@ -36,22 +36,6 @@
 #include "aov_recovery.h"
 #include "apu_loadimage.h"
 
-/*
- * Second, non-privileged view of the preloaded firmware, for MDLA.
- *
- * The uP fetches its firmware as privileged instructions, so the mapping at
- * APU_SEC_FW_IOVA carries IOMMU_PRIV.  MDLA runs the same image, but its CDMA
- * copies MainCode into the core-local TCM as unprivileged data, and an
- * ARM stage-1 entry cannot be both privileged-only and unprivileged-readable.
- * Map the same physical range a second time without IOMMU_PRIV and let MDLA
- * use that view; the uP keeps the privileged one.
- *
- * The alias sits inside the APUMMU identity window (EVA 0-128 MiB) and outside
- * every APU DMA range, so no allocator can hand it out.  The uP derives the
- * same offset in ammu_get_MDLA_maincode_eva_base(); the two must agree.
- */
-#define APU_MDLA_FW_ALIAS_IOVA	(0x2000000UL)
-
 
 struct mtk_apu *g_apu_struct;
 uint32_t g_apu_log;
@@ -182,12 +166,8 @@ static void apu_dram_boot_remove(struct mtk_apu *apu)
 		return;
 
 	if (apu->platdata->flags & F_PRELOAD_FIRMWARE) {
-		if (domain != NULL) {
-			iommu_unmap(domain, APU_SEC_FW_IOVA,
-				    apu->apusys_sec_mem_size);
-			iommu_unmap(domain, APU_MDLA_FW_ALIAS_IOVA,
-				    apu->apusys_sec_mem_size);
-		}
+		if (domain != NULL)
+			iommu_unmap(domain, APU_SEC_FW_IOVA, apu->apusys_sec_mem_size);
 	} else if ((apu->platdata->flags & F_BYPASS_IOMMU) == 0)
 		if (domain != NULL)
 			iommu_unmap(domain, iova, apu->up_code_buf_sz);
@@ -236,17 +216,6 @@ static int apu_dram_boot_init(struct mtk_apu *apu)
 
 		if (ret) {
 			dev_info(dev, "%s: iommu_map fail(%d)\n", __func__, ret);
-			return ret;
-		}
-
-		ret = iommu_map(domain, APU_MDLA_FW_ALIAS_IOVA,
-				apu->apusys_sec_mem_start, apu->apusys_sec_mem_size,
-				IOMMU_READ | IOMMU_WRITE, GFP_KERNEL);
-		if (ret) {
-			dev_info(dev, "%s: mdla fw alias iommu_map fail: %d\n",
-				__func__, ret);
-			iommu_unmap(domain, APU_SEC_FW_IOVA,
-				    apu->apusys_sec_mem_size);
 			return ret;
 		}
 
