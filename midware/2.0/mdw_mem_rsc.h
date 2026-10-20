@@ -29,5 +29,6 @@ int mdw_mem_rsc_unregister(int type);
 int mdw_mem_rsc_init(void);
 void mdw_mem_rsc_deinit(void);
 struct device *mdw_mem_rsc_get_dev(int type);
+void mtk_apu_init_mdw_dev(struct device *dev);
 
 #endif

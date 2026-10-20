@@ -35,6 +35,7 @@
 #include "apusys_rv_tag.h"
 #include "aov_recovery.h"
 #include "apu_loadimage.h"
+#include "mdw_mem_rsc.h"
 
 
 struct mtk_apu *g_apu_struct;
@@ -410,6 +411,8 @@ static int apu_probe(struct platform_device *pdev)
 		if (ret)
 			goto remove_apu_memmap;
 	}
+
+	mtk_apu_init_mdw_dev(dev);
 
 	ret = apu_mem_init(apu);
 	if (ret)

@@ -51,6 +51,7 @@ static int burst_intr_cnt, burst_intr_aee_triggered;
 /* dev */
 #define HW_LOGGER_DEV_NAME "apu_hw_logger"
 static struct device *hw_logger_dev;
+static struct device *hw_logger_dma_dev;
 
 #ifdef HW_LOG_SYSFS_BIN
 /* sysfs related */
@@ -156,8 +157,11 @@ static struct hw_log_level_data hw_ipi_loglv_data = {IPI_DEBUG_LEVEL};
 
 static void hw_logger_buf_invalidate(void)
 {
+	if (!hw_logger_dma_dev)
+		return;
+
 	dma_sync_single_for_cpu(
-		hw_logger_dev, hw_log_buf_addr,
+		hw_logger_dma_dev, hw_log_buf_addr,
 		HWLOGR_LOG_SIZE, DMA_FROM_DEVICE);
 }
 
@@ -166,13 +170,6 @@ static int hw_logger_buf_alloc(struct device *dev)
 	struct device_node *np = dev->of_node;
 	struct arm_smccc_res smc_res;
 	int ret = 0;
-
-	ret = dma_set_coherent_mask(dev, DMA_BIT_MASK(32));
-	if (ret) {
-		HWLOGR_ERR("dma_set_coherent_mask fail (%d)\n", ret);
-		ret = -ENOMEM;
-		goto out;
-	}
 
 	/* local buffer for dump */
 	local_log_buf = kzalloc(LOCAL_LOG_SIZE, GFP_KERNEL);
@@ -184,15 +181,6 @@ static int hw_logger_buf_alloc(struct device *dev)
 	/* memory used by hw logger */
 	hw_log_buf = kzalloc(HWLOGR_LOG_SIZE, GFP_KERNEL);
 	if (!hw_log_buf) {
-		ret = -ENOMEM;
-		goto out;
-	}
-
-	hw_log_buf_addr = dma_map_single(dev, hw_log_buf,
-		HWLOGR_LOG_SIZE, DMA_FROM_DEVICE);
-	ret = dma_mapping_error(dev, hw_log_buf_addr);
-	if (ret) {
-		HWLOGR_ERR("dma_map_single fail for hw_log_buf_addr (%d)\n", ret);
 		ret = -ENOMEM;
 		goto out;
 	}
@@ -227,16 +215,6 @@ static int hw_logger_buf_alloc(struct device *dev)
 			HWLOGR_ERR("arm_smccc_smc setup_tcm_log_mem error ret: 0x%lx", smc_res.a0);
 		else
 			aov_tcm_buf_init = 1;
-
-		aov_hw_log_buf_addr = dma_map_single(dev, aov_hw_log_buf,
-			aov_log_buf_sz, DMA_FROM_DEVICE);
-		ret = dma_mapping_error(dev, aov_hw_log_buf_addr);
-		if (ret) {
-			HWLOGR_ERR("dma_map_single fail for aov_hw_log_buf_addr (%d)\n",
-				ret);
-			ret = -ENOMEM;
-			goto out;
-		}
 	}
 
 #if IS_ENABLED(CONFIG_MTK_AEE_IPANIC)
@@ -264,17 +242,55 @@ static int hw_logger_buf_alloc(struct device *dev)
 #endif
 
 	HWLOGR_INFO("local_log_buf = 0x%llx\n", (unsigned long long)local_log_buf);
-	HWLOGR_INFO("hw_log_buf = 0x%llx, hw_log_buf_addr = 0x%llx\n",
-		(unsigned long long)hw_log_buf, hw_log_buf_addr);
+	HWLOGR_INFO("hw_log_buf = 0x%llx\n", (unsigned long long)hw_log_buf);
 
 	HWLOGR_INFO("hw_log_buf PA = 0x%llx, local_log_buf PA= 0x%llx\n",
 			(unsigned long long)__pa_nodebug(hw_log_buf), __pa_nodebug(local_log_buf));
 
-	HWLOGR_INFO("aov_hw_log_buf = 0x%llx, aov_hw_log_buf_addr = 0x%llx\n",
-		(unsigned long long)aov_hw_log_buf, aov_hw_log_buf_addr);
-
 out:
 	return ret;
+}
+
+static int hw_logger_dma_map(struct device *dev)
+{
+	int ret;
+
+	ret = dma_set_coherent_mask(dev, DMA_BIT_MASK(32));
+	if (ret) {
+		HWLOGR_ERR("dma_set_coherent_mask fail (%d)\n", ret);
+		return -ENOMEM;
+	}
+
+	hw_log_buf_addr = dma_map_single(dev, hw_log_buf,
+		HWLOGR_LOG_SIZE, DMA_FROM_DEVICE);
+	ret = dma_mapping_error(dev, hw_log_buf_addr);
+	if (ret) {
+		HWLOGR_ERR("dma_map_single fail for hw_log_buf_addr (%d)\n", ret);
+		hw_log_buf_addr = 0;
+		return -ENOMEM;
+	}
+
+	if (aov_hw_log_buf) {
+		aov_hw_log_buf_addr = dma_map_single(dev, aov_hw_log_buf,
+			aov_log_buf_sz, DMA_FROM_DEVICE);
+		ret = dma_mapping_error(dev, aov_hw_log_buf_addr);
+		if (ret) {
+			HWLOGR_ERR("dma_map_single fail for aov_hw_log_buf_addr (%d)\n",
+				ret);
+			aov_hw_log_buf_addr = 0;
+			dma_unmap_single(dev, hw_log_buf_addr, HWLOGR_LOG_SIZE,
+					 DMA_FROM_DEVICE);
+			hw_log_buf_addr = 0;
+			return -ENOMEM;
+		}
+	}
+
+	hw_logger_dma_dev = dev;
+
+	HWLOGR_INFO("hw_log_buf_addr = 0x%llx, aov_hw_log_buf_addr = 0x%llx\n",
+		(unsigned long long)hw_log_buf_addr, (unsigned long long)aov_hw_log_buf_addr);
+
+	return 0;
 }
 
 int hw_logger_dump_tcm_log(void)
@@ -532,6 +548,13 @@ int hw_logger_config_init_np8(struct mtk_apu *apu)
 
 	if (!apu_logtop)
 		return 0;
+
+	if (!hw_logger_dma_dev) {
+		int ret = hw_logger_dma_map(apu->dev);
+
+		if (ret)
+			return ret;
+	}
 
 	st_logger_init_info = (struct logger_init_info *)
 		get_apu_config_user_ptr(apu->conf_buf, eLOGGER_INIT_INFO);
@@ -1584,9 +1607,9 @@ static const struct proc_ops hw_loggerSeqLogL_ops = {
 
 static int aov_seq_show(struct seq_file *s, void *v)
 {
-	if (aov_hw_log_buf) {
+	if (aov_hw_log_buf && hw_logger_dma_dev) {
 		dma_sync_single_for_cpu(
-			hw_logger_dev, aov_hw_log_buf_addr,
+			hw_logger_dma_dev, aov_hw_log_buf_addr,
 			aov_log_buf_sz, DMA_FROM_DEVICE);
 		seq_write(s, aov_hw_log_buf, HWLOGR_LOG_SIZE);
 	}
@@ -2048,7 +2071,14 @@ APUSYS_PLATFORM_REMOVE(hw_logger_remove)
 #ifdef HW_LOG_SYSFS_BIN
 	hw_logger_remove_sysfs(dev);
 #endif
-	dma_unmap_single(dev, hw_log_buf_addr, HWLOGR_LOG_SIZE, DMA_FROM_DEVICE);
+	if (hw_logger_dma_dev) {
+		dma_unmap_single(hw_logger_dma_dev, hw_log_buf_addr, HWLOGR_LOG_SIZE,
+				 DMA_FROM_DEVICE);
+		if (aov_hw_log_buf)
+			dma_unmap_single(hw_logger_dma_dev, aov_hw_log_buf_addr,
+					 aov_log_buf_sz, DMA_FROM_DEVICE);
+		hw_logger_dma_dev = NULL;
+	}
 
 	kfree(hw_log_buf);
 	hw_log_buf = NULL;
@@ -2056,7 +2086,6 @@ APUSYS_PLATFORM_REMOVE(hw_logger_remove)
 	local_log_buf = NULL;
 
 	if (aov_hw_log_buf) {
-		dma_unmap_single(dev, aov_hw_log_buf_addr, aov_log_buf_sz, DMA_FROM_DEVICE);
 		kfree(aov_hw_log_buf);
 		aov_hw_log_buf = NULL;
 	}

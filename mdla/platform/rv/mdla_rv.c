@@ -20,6 +20,8 @@
 
 #include <platform/mdla_plat_api.h>
 
+#include "mdw_mem_rsc.h"
+
 #include "mdla_rv.h"
 
 /* remove after lk/atf bootup flow ready */
@@ -295,11 +297,9 @@ static int mdla_plat_dbgfs_usage(struct seq_file *s, void *data)
 
 static int mdla_plat_alloc_mem(struct mdla_rv_mem *m, unsigned int size)
 {
-	struct device *dev;
+	struct device *dev = mdw_mem_rsc_get_dev(APUSYS_MEMORY_CODE);
 
-	if (mdla_plat_devices && mdla_plat_devices[0].dev)
-		dev = mdla_plat_devices[0].dev;
-	else
+	if (!dev)
 		return -ENXIO;
 
 	m->buf = dma_alloc_coherent(dev, size, &m->da, GFP_KERNEL);
@@ -316,11 +316,9 @@ static int mdla_plat_alloc_mem(struct mdla_rv_mem *m, unsigned int size)
 
 static void mdla_plat_free_mem(struct mdla_rv_mem *m)
 {
-	struct device *dev;
+	struct device *dev = mdw_mem_rsc_get_dev(APUSYS_MEMORY_CODE);
 
-	if (mdla_plat_devices && mdla_plat_devices[0].dev)
-		dev = mdla_plat_devices[0].dev;
-	else
+	if (!dev)
 		return;
 
 	if (m->buf && m->da && m->size) {
@@ -361,7 +359,16 @@ static int mdla_rv_dbg_mem_open(struct inode *inode, struct file *file)
 
 static int mdla_plat_send_addr_info(void *arg)
 {
+	u32 nr_core_ids = mdla_util_get_core_num();
+
 	msleep(1000);
+
+	if (!backup_mem.buf)
+		mdla_plat_alloc_mem(&backup_mem, 1024 * nr_core_ids * 4);
+	if (!dbg_mem.buf)
+		mdla_plat_alloc_mem(&dbg_mem, DEFAULT_DBG_SZ + 0x1000 * nr_core_ids);
+	if (!rv_dbg_mem.buf)
+		mdla_plat_alloc_mem(&rv_dbg_mem, DEFAULT_RV_DBG_SZ);
 
 	if (cfg0 && cfg1) {
 		mdla_verbose("%s(): send ipi for fw addr(0x%08x, 0x%08x)\n", __func__,
@@ -509,11 +516,6 @@ int mdla_rv_init(struct platform_device *pdev)
 
 	mdla_dbg_plat_cb()->dbgfs_plat_init = mdla_plat_dbgfs_init;
 	mdla_dbg_plat_cb()->memory_show     = mdla_plat_memory_show;
-
-	/* backup size * core num * preempt lv */
-	mdla_plat_alloc_mem(&backup_mem, 1024 * nr_core_ids * 4);
-	mdla_plat_alloc_mem(&dbg_mem, DEFAULT_DBG_SZ + 0x1000 * nr_core_ids);
-	mdla_plat_alloc_mem(&rv_dbg_mem, DEFAULT_RV_DBG_SZ);
 
 	return 0;
 }

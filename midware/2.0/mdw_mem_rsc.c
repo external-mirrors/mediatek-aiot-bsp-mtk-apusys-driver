@@ -19,6 +19,13 @@ struct mdw_mem_rsc_mgr {
 
 static struct mdw_mem_rsc_mgr rsc_mem_mgr;
 
+static struct device *apu_dev;
+
+void mtk_apu_init_mdw_dev(struct device *dev)
+{
+	apu_dev = dev;
+}
+
 int mdw_mem_rsc_init(void)
 {
 	memset(&rsc_mem_mgr, 0, sizeof(rsc_mem_mgr));
@@ -37,6 +44,7 @@ struct device *mdw_mem_rsc_get_dev(int type)
 {
 	switch (type) {
 	case APUSYS_MEMORY_CODE:
+		return apu_dev;
 	case APUSYS_MEMORY_DATA:
 		break;
 	default:
