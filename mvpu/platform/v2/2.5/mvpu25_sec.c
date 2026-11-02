@@ -2235,4 +2235,5 @@ int mvpu25_sec_sysfs_init(struct kobject *root_dir)
 }
 
 APU_IMPORT_NS_DMA_BUF;
+APU_IMPORT_NS_DMA_BUF_HEAP;
 

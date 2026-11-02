@@ -796,3 +796,6 @@ void apummu_mem_init(void)
 	general_SLB_attempt_cnt = 0;
 	DMA_CNT = 0;
 }
+
+APU_IMPORT_NS_DMA_BUF;
+APU_IMPORT_NS_DMA_BUF_HEAP;

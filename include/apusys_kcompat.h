@@ -80,8 +80,16 @@
 /* MODULE_IMPORT_NS() takes a string literal since 6.13 (cdd30ebb1b9f). */
 #if LINUX_VERSION_CODE < KERNEL_VERSION(6, 13, 0)
 #define APU_IMPORT_NS_DMA_BUF		MODULE_IMPORT_NS(DMA_BUF)
+#define APU_IMPORT_NS_DMA_BUF_HEAP	MODULE_IMPORT_NS(DMA_BUF_HEAP)
 #else
 #define APU_IMPORT_NS_DMA_BUF		MODULE_IMPORT_NS("DMA_BUF")
+/*
+ * The heap entry points -- dma_heap_find()/dma_heap_put()/dma_heap_buffer_alloc()
+ * -- are exported from DMA_BUF_HEAP, not from DMA_BUF (c922a4662619), so the
+ * DMA_BUF import above does not cover them.  On a kernel predating that split
+ * this import matches nothing, which modpost allows.
+ */
+#define APU_IMPORT_NS_DMA_BUF_HEAP	MODULE_IMPORT_NS("DMA_BUF_HEAP")
 #endif
 
 /* TP_fast_assign()'s __assign_str() dropped its redundant second arg in 6.10. */
