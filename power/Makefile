@@ -11,7 +11,6 @@ ccflags-y += -include linux/platform_device.h -include linux/of.h
 # the header for what differs between the 6.6 and 7.x kernels this builds on.
 ccflags-y += -include $(top)/include/apusys_kcompat.h
 ccflags-y += -I$(kernel_top)/drivers/devfreq/
-ccflags-y += -DCONFIG_MTK_APUSYS_APPEND_IOMMU_PAGE_TBL=1
 
 ifeq ($(APU_SMMU_SUPPORT),y)
 ccflags-y += -DAPU_SMMU_SUPPORT
