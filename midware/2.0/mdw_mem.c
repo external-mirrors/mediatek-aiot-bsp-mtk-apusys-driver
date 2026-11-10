@@ -142,6 +142,7 @@ static struct mdw_mem *mdw_mem_create(struct mdw_fpriv *mpriv)
 		m->id = hash_ptr(m, 64);
 		INIT_LIST_HEAD(&m->p_chunk);
 		INIT_LIST_HEAD(&m->d_node);
+		INIT_LIST_HEAD(&m->u_item);
 		mutex_init(&m->mtx);
 		INIT_LIST_HEAD(&m->maps);
 		mdw_mem_show(m);
