@@ -17,6 +17,11 @@ struct mdw_rv_cmd {
 	struct list_head u_item; // to usr list
 	struct mdw_ipi_msg_sync s_msg; // for ipi
 	uint64_t start_ts_ns; // create time at ap
+
+	/* host-owned */
+	uint32_t adj_matrix_offset;
+	uint32_t subcmds_offset;
+	uint32_t exec_infos_offset;
 };
 
 struct mdw_rv_cmd_func {

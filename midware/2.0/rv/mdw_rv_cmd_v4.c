@@ -274,6 +274,10 @@ static struct mdw_rv_cmd *mdw_rv_cmd_create(struct mdw_fpriv *mpriv,
 	rmc->inference_ms = c->inference_ms;
 	rmc->tolerance_ms = c->tolerance_ms;
 	rmc->inference_id = c->inference_id;
+	/* host-owned copies, kept outside device-writable cb for later reuse */
+	rc->adj_matrix_offset = adj_matrix_ofs;
+	rc->subcmds_offset = subcmds_ofs;
+	rc->exec_infos_offset = exec_infos_ofs;
 	mdw_rv_cmd_print(rmc);
 
 	/* copy links */
@@ -337,20 +341,46 @@ reuse:
 	/* set start timestamp */
 	rc->start_ts_ns = c->start_ts;
 
+	if ((uint64_t)rc->adj_matrix_offset +
+			(uint64_t)c->num_subcmds * c->num_subcmds * sizeof(uint8_t) >
+			rc->cb->size) {
+		mdw_drv_err("c(0x%llx/0x%llx) adj_matrix ofs(%u) num(%u) oob(cb sz %llu)\n",
+			c->kid, c->rvid, rc->adj_matrix_offset, c->num_subcmds, rc->cb->size);
+		rc = NULL;
+		goto out;
+	}
+	if ((uint64_t)rc->exec_infos_offset + (uint64_t)c->exec_infos->size > rc->cb->size) {
+		mdw_drv_err("c(0x%llx/0x%llx) exec_infos ofs(%u) sz(%llu) oob(cb sz %llu)\n",
+			c->kid, c->rvid, rc->exec_infos_offset, c->exec_infos->size, rc->cb->size);
+		rc = NULL;
+		goto out;
+	}
+	if ((uint64_t)rc->subcmds_offset + (uint64_t)c->num_subcmds * sizeof(*rmsc) >
+			rc->cb->size) {
+		mdw_drv_err("c(0x%llx/0x%llx) subcmds ofs(%u) num(%u) oob(cb sz %llu)\n",
+			c->kid, c->rvid, rc->subcmds_offset, c->num_subcmds, rc->cb->size);
+		rc = NULL;
+		goto out;
+	}
+
 	/* copy adj matrix */
-	memcpy((void *)rmc + rmc->adj_matrix_offset, c->adj_matrix,
+	memcpy((void *)rmc + rc->adj_matrix_offset, c->adj_matrix,
 		c->num_subcmds * c->num_subcmds * sizeof(uint8_t));
 
 	/* clear einfos */
-	memset((void *)rmc + rmc->exec_infos_offset, 0, c->exec_infos->size);
+	memset((void *)rmc + rc->exec_infos_offset, 0, c->exec_infos->size);
 
 	/* clear exec ret */
 	c->einfos->c.ret = 0;
 	c->einfos->c.sc_rets = 0;
 	rmc->cmd_done = 0;
+	/* restore layout fields the device may have altered */
+	rmc->adj_matrix_offset = rc->adj_matrix_offset;
+	rmc->exec_infos_offset = rc->exec_infos_offset;
+	rmc->subcmds_offset = rc->subcmds_offset;
 
 	/* update histroy ip time */
-	rmsc = (void *)rmc + rmc->subcmds_offset;
+	rmsc = (void *)rmc + rc->subcmds_offset;
 	mutex_lock(&c->mpriv->ch_mtx);
 	ch_tbl = mdw_cmd_ch_tbl_find(c);
 	for (i = 0; i < c->num_subcmds; i++) {

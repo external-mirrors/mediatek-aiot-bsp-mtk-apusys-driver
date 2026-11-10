@@ -3,6 +3,7 @@
  * Copyright (c) 2023 MediaTek Inc.
  */
 
+#include <linux/kref.h>
 #include "mdw_ext.h"
 #include "mdw_ext_cmn.h"
 #include "mdw_ext_ioctl.h"
@@ -107,7 +108,10 @@ static int mdw_ext_cmd_ioctl_run(union mdw_ext_cmd_args *args)
 	}
 
 	/* get cmd refcnt to avoid racing */
-	mdw_cmd_get(c);
+	if (!kref_get_unless_zero(&c->ref)) {
+		mdwext_drv_err("c(0x%llx) refcount already zero\n", c->kid);
+		goto unlock_extlock;
+	}
 	mdw_ext_unlock();
 
 	/* trigger cmd */

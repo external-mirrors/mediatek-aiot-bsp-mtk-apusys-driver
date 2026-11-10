@@ -143,12 +143,14 @@ int mdw_mem_pool_create(struct mdw_fpriv *mpriv, struct mdw_mem_pool *pool,
 	INIT_LIST_HEAD(&pool->m_list);
 	pool->gp = gen_pool_create(PAGE_SHIFT, -1 /* nid */);
 
-	if (IS_ERR(pool->gp)) {
-		ret = PTR_ERR(pool->gp);
+	if (!pool->gp) {
+		ret = -ENOMEM;
 		mdw_drv_err("mem_pool(0x%llx) gen_pool init fail: %d\n",
 			mpriv->id, ret);
 		goto out;
 	}
+
+	gen_pool_set_algo(pool->gp, gen_pool_best_fit, NULL);
 
 	ret = mdw_mem_pool_chunk_add(pool, size);
 	if (ret)
@@ -275,13 +277,17 @@ struct mdw_mem *mdw_mem_pool_alloc(struct mdw_mem_pool *pool, uint64_t size,
 	/* alloc mem */
 	mutex_lock(&pool->m_mtx);
 retry:
-	m->vaddr = gen_pool_dma_alloc_align(pool->gp, size, &dma, align);
+	if (align > PAGE_SIZE)
+		m->vaddr = gen_pool_dma_zalloc_align(pool->gp, size, &dma, align);
+	else
+		m->vaddr = gen_pool_dma_zalloc(pool->gp, size, &dma);
 	if (m->vaddr) {
 		list_add_tail(&m->d_node, &pool->m_list);
 		kref_get(&pool->m_ref);
 	} else {
 		/* try to add a new chunk to pool, and retry again */
-		chunk_size = max(PAGE_SIZE, __roundup_pow_of_two(size));
+		chunk_size = max_t(unsigned long, pool->chunk_size,
+				   round_up(size, PAGE_SIZE));
 		ret = mdw_mem_pool_chunk_add(pool, chunk_size);
 		if (!ret && !retried) {
 			retried = true;
@@ -298,9 +304,6 @@ retry:
 	m->mdev = NULL;
 	m->device_va = dma;
 	m->dva_size = size;
-
-	/* zero out the allocated buffer */
-	memset(m->vaddr, 0, size);
 
 	mdw_mem_pool_show(m);
 	goto out;

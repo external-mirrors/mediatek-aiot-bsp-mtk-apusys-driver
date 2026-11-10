@@ -727,6 +727,14 @@ static int mdw_cmd_complete(struct mdw_cmd *c, int ret)
 		goto out;
 	}
 
+	/* reject update if table was replaced by a different-shaped command */
+	if (ch_tbl->num_subcmds != c->num_subcmds) {
+		mdw_drv_warn("ch table shape mismatched(0x%llx/%u/%u)\n",
+			c->uid, ch_tbl->num_subcmds, c->num_subcmds);
+		mutex_unlock(&mpriv->ch_mtx);
+		goto out;
+	}
+
 	/* initial or update h_exec_time */
 	if (!ch_tbl->h_exec_time ||
 		 mdw_cmd_exec_time_check(ch_tbl->h_exec_time, c->einfos->c.total_us)) {
