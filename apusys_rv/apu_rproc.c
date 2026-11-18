@@ -319,10 +319,14 @@ static int apu_probe(struct platform_device *pdev)
 	 * use below command to run uP:
 	 * echo start > /sys/class/remoteproc/remoteproc0/state
 	 */
-	if (data->flags & F_AUTO_BOOT)
-		rproc->auto_boot = true;
-	else
+	/*
+	 * The core attaches the preloaded uP from a workqueue now, so probe
+	 * cannot tell whether it worked.  Keep auto_boot off and boot below.
+	 */
+	if ((data->flags & F_AUTO_BOOT) && (data->flags & F_PRELOAD_FIRMWARE))
 		rproc->auto_boot = false;
+	else
+		rproc->auto_boot = (data->flags & F_AUTO_BOOT) ? true : false;
 
 	if (data->flags & F_DEBUG_LOG_ON)
 		g_apu_log = 1;
@@ -480,6 +484,20 @@ static int apu_probe(struct platform_device *pdev)
 		dev_info(dev, "boot fail ret:%d\n", ret);
 		goto remove_apu_excep;
 	}
+
+	/* auto_boot is off for preloaded uP, attach it here and keep the error */
+	if ((data->flags & F_AUTO_BOOT) && (data->flags & F_PRELOAD_FIRMWARE)) {
+		ret = rproc_boot(rproc);
+		if (ret) {
+			dev_info(dev, "attach fail ret:%d\n", ret);
+			rproc_del(rproc);
+			goto remove_apu_excep;
+		}
+	}
+
+	/* to avoid running state being changed through rproc sysfs/debugfs */
+	if ((data->flags & F_PRELOAD_FIRMWARE) && (data->flags & F_AUTO_BOOT))
+		rproc->state = RPROC_OFFLINE;
 
 	if ((data->flags & F_FAST_ON_OFF) == 0) {
 		pm_runtime_put_sync(&pdev->dev);
